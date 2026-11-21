@@ -11,4 +11,5 @@ python -m scripts.task7_convergence
 python -m scripts.task9_spectral_error
 python -m scripts.task10_rewiring
 python -m scripts.task11_second_network
+python -m scripts.task12_which_structure
 pytest

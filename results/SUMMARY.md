@@ -8,7 +8,8 @@ All numbers come from the CSV files in this folder and can be regenerated with
 88,234 friendships, connected). "Simulated" is the Barabási–Albert network of the
 project update (n = 4039, m = 22, seed = 1), used only as a contrast.
 
-The answer has three layers, then a replication on a second real network.
+The answer has three layers, then a replication on a second real network and a
+follow-up that separates two kinds of structure.
 
 | | Layer | Script | Result |
 |---|---|---|---|
@@ -16,6 +17,7 @@ The answer has three layers, then a replication on a second real network.
 | 2 | Explanation | `task6_approximation`, `task9_spectral_error` | An exact eigenvalue formula: 6 of 4,039 eigenvalues, all above 0.99, cause most of the drop. |
 | 3 | Test (extension) | `task10_rewiring` | Rewire SNAP keeping every degree: those eigenvalues disappear and so does the drop. |
 | 4 | Replication | `task11_second_network` | On a second real network (LastFM) all three layers hold in direction; the effect is a third the size and is spread over many eigenvalues, not a handful. |
+| 5 | Which structure | `task12_which_structure` | Keep the communities and randomise everything inside them: 86% of the gap survives on SNAP Facebook, 46% on LastFM. Large communities are the main cause on Facebook; on LastFM finer structure matters as much. |
 
 ---
 
@@ -218,6 +220,57 @@ with the same degrees.
 
 Figure: `figures/second_network.png`. Tables: `second_network_*.csv`.
 
+## 5. Which structure matters: small circles or large communities?
+
+Full rewiring destroys two things at once: triangles (friends of friends being
+friends) and communities (large groups with few links between them). To separate them
+we split each network into communities with the Louvain method (seed 1) and rewired
+in restricted ways, always keeping every degree and keeping the network connected:
+
+- **within**: swap only friendships inside the same community. Each community keeps
+  its members, its number of internal friendships and exactly its links to every other
+  community; only who is friends with whom inside it becomes random.
+- **between**: swap only friendships that cross between communities. The inside of
+  every community is untouched.
+- **full**: swap anything, as in sections 3 and 4.
+
+| | SNAP Facebook | LastFM |
+|---|---|---|
+| communities found | 15 (19 to 548 accounts) | 28 (4 to 1,044 accounts) |
+| modularity | 0.835 | 0.816 |
+| friendships inside a community | 96.1% | 91.9% |
+
+Shortcut's error at α = 0.85, mean ± sd over 10 seeds:
+
+| rewiring | SNAP: clustering | SNAP: \|λ₂\| | SNAP: error | LastFM: clustering | LastFM: \|λ₂\| | LastFM: error |
+|---|---|---|---|---|---|---|
+| none (real network) | 0.606 | 0.9992 | 17.13 points | 0.219 | 0.9905 | 5.39 points |
+| within | 0.381 | 0.9991 | 14.67 ± 0.01 | 0.081 | 0.9905 | 2.47 ± 0.03 |
+| between | 0.577 | 0.9986 | 16.16 ± 0.03 | 0.213 | 0.9905 | 5.26 ± 0.02 |
+| full | 0.064 | 0.48 ± 0.10 | −0.03 ± 0.04 | 0.008 | 0.912 ± 0.021 | 0.84 ± 0.07 |
+
+- **On SNAP Facebook the communities are the main cause.** With everything inside each
+  community randomised, 86% of the gap is still there (14.7 of 17.1 points) and |λ₂|
+  does not move. The communities alone trap the walker.
+- **On LastFM it is about half and half.** Randomising inside communities removes 54%
+  of the gap (5.4 → 2.5 points); the communities alone account for the other 46%.
+- **Which communities are linked to which hardly matters.** Randomising the
+  cross-links changes the gap by 1 point on SNAP and 0.1 on LastFM. What matters is
+  that cross-links are few, not where they go.
+- **|λ₂| sees only the communities.** It is unchanged by within-rewiring on both
+  networks even though the gap falls, most clearly on LastFM. This fits section 4: the
+  second eigenvalue alone does not predict the size of the effect.
+
+Two limits on this reading. On SNAP, within-rewiring cannot remove triangles
+(clustering only falls to 0.38) because the communities are so dense that random
+friendships inside them still form triangles; so "86%" is the share due to community
+membership, and the rest is an upper limit on what the exact wiring inside adds. And
+"within" also destroys any smaller groups that Louvain did not separate, so the part it
+removes is "structure finer than these communities", not triangles alone. A different
+community method or seed would shift the split.
+
+Figure: `figures/which_structure.png`. Tables: `which_structure*.csv`.
+
 ## What this does and does not establish
 
 - It shows that, in this model, feed bias inflates well-connected views, random
@@ -228,6 +281,9 @@ Figure: `figures/second_network.png`. Tables: `second_network_*.csv`.
   more than the shortcut predicts, and rewiring with the same degrees removes most or
   all of the gap. The size differs a lot (17 points and 5 points), and the claim that a
   few eigenvalues near 1 are responsible holds only for SNAP Facebook.
+- What traps the walker is mostly community membership on SNAP Facebook and a mix of
+  communities and finer structure on LastFM (section 5); that split depends on one
+  community detection run.
 - Evidence is still thin: two networks is not many, both are samples chosen by SNAP,
   and the proof of the formula still has to be checked by hand by the group. The
   rewiring results are stable across 10 seeds on both networks.
