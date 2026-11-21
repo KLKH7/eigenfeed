@@ -30,8 +30,8 @@ the next 45% removes only 11 more. A randomly held 20% view always stays at 20%.
 
 **2. Explanation.** We derive an exact formula that splits the apparent share into one
 term per eigenvalue of the feed matrix `P`. Terms with eigenvalues near 1 are the
-ones a random jump wipes out. SNAP has 6 eigenvalues above 0.99 (out of 4,039), one
-per tight friend circle, and they account for 11 of the 17 points by which the
+ones a random jump wipes out. SNAP has 6 eigenvalues above 0.99 (out of 4,039), the
+signature of tight friend circles, and they account for 11 of the 17 points by which the
 textbook shortcut `p[αr + (1 − α)]` overshoots. The simulated network has none: its
 second eigenvalue is 0.295 against SNAP's 0.9992.
 

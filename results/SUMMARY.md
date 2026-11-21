@@ -113,8 +113,9 @@ where |λ₂| is the second-largest modulus and χ² = (1/n²) Σ_i 1/π₁_i �
 - **Second-largest eigenvalue modulus:** SNAP 0.9992 (0.9980–0.9992 across β),
   simulated 0.295 (0.26–0.30).
 
-So the answer to the question: SNAP has a few eigenvalues extremely close to 1, each
-corresponding to a friend circle the walker is slow to leave. A random jump drops the
+So the answer to the question: SNAP has a few eigenvalues extremely close to 1, the
+signature of friend circles the walker is slow to leave (we have not matched
+individual eigenvalues to individual circles). A random jump drops the
 walker into a random circle, and it is jumped again before it can drift to the hubs.
 
 ## 3. Test (extension): change the links, keep the degrees
