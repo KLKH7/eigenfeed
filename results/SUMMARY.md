@@ -8,13 +8,14 @@ All numbers come from the CSV files in this folder and can be regenerated with
 88,234 friendships, connected). "Simulated" is the Barabási–Albert network of the
 project update (n = 4039, m = 22, seed = 1), used only as a contrast.
 
-The answer has three layers.
+The answer has three layers, then a replication on a second real network.
 
 | | Layer | Script | Result |
 |---|---|---|---|
 | 1 | Observation | `task4_main_comparison` | On SNAP, 5% random exposure cuts the top-20% view from 57% to 39% of what is seen. |
 | 2 | Explanation | `task6_approximation`, `task9_spectral_error` | An exact eigenvalue formula: 6 of 4,039 eigenvalues, all above 0.99, cause most of the drop. |
 | 3 | Test (extension) | `task10_rewiring` | Rewire SNAP keeping every degree: those eigenvalues disappear and so does the drop. |
+| 4 | Replication | `task11_second_network` | On a second real network (LastFM) all three layers hold in direction; the effect is a third the size and is spread over many eigenvalues, not a handful. |
 
 ---
 
@@ -155,15 +156,81 @@ means and sds for all three α: `rewiring_summary.csv`.)
 - **This is also why the simulated network misled us.** It has the degrees of a social
   network but none of the circles, so it behaves like the last row of the table.
 
+## 4. Replication: a second real network
+
+Everything above rests on one real network. We repeated all three layers on SNAP
+LastFM Asia: 7,624 users of the music site Last.fm, 27,806 mutual-follower
+friendships, connected. It is much sparser than SNAP Facebook (7.3 friends per account
+against 43.7) and less clustered (0.219 against 0.606).
+
+**Layer 1, the observation, holds.** Top-20% view, β = 0:
+
+| α | SNAP Facebook | LastFM | LastFM shortcut | LastFM error |
+|---|---|---|---|---|
+| 1 | 57.4% | 62.4% | 62.4% | 0 |
+| 0.95 | 39.1% | 57.0% | 60.3% | 3.3 points |
+| 0.85 | 34.6% | 50.7% | 56.0% | 5.4 points |
+| 0.7 | 31.2% | 43.9% | 49.7% | 5.7 points |
+| 0.5 | 27.8% | 36.7% | 41.2% | 4.5 points |
+
+Random exposure again cuts the share faster than the shortcut predicts, but the
+overshoot is about a third of SNAP Facebook's (5.4 points against 17 at α = 0.85).
+
+**Layer 2, the formula, holds exactly; the "handful of eigenvalues" story does not.**
+The spectral formula reproduces the solver to 5 decimals at every α. But the error is
+not concentrated near 1. At α = 0.85:
+
+| eigenvalue range | number of eigenvalues | contribution to the error |
+|---|---|---|
+| (0.99, 1) | 1 | 0.005 points |
+| (0.9, 0.99] | 44 | 2.0 points |
+| (0.5, 0.9] | 934 | 3.6 points |
+| (0, 0.5] | 2,746 | 0.3 points |
+| negative | 3,898 | −0.6 points |
+
+LastFM's second eigenvalue is 0.9905 (SNAP Facebook: 0.9992) and nearly all of the
+error comes from about a thousand eigenvalues between 0.5 and 0.99. So "six eigenvalues
+above 0.99" describes SNAP Facebook, not real networks in general. What carries over is
+the formula itself: the error is a sum of terms a_j λ_j / (1 − α λ_j), and which
+eigenvalues matter depends on the network.
+
+**Layer 3, the rewiring test, mostly holds.** Mean ± sd over 10 seeds, α = 0.85
+(shortcut: 56.04%). Swaps that would disconnect this sparse network are undone
+(`connected_double_edge_swap`), so the rewired networks are random *connected* networks
+with the same degrees.
+
+| swaps per friendship | clustering | \|λ₂\| | top-20% share | shortcut's error | local friend-majority |
+|---|---|---|---|---|---|
+| 0 (real LastFM) | 0.219 | 0.9905 | 50.65% | 5.39 points | 51.9% |
+| 0.01 | 0.207 | 0.979 ± 0.005 | 50.88% ± 0.03 | 5.16 | 52.1% ± 0.1 |
+| 0.03 | 0.186 | 0.960 ± 0.006 | 51.29% ± 0.06 | 4.74 | 52.5% ± 0.2 |
+| 0.1 | 0.128 | 0.952 ± 0.013 | 52.26% ± 0.08 | 3.78 | 53.8% ± 0.3 |
+| 0.3 | 0.047 | 0.935 ± 0.016 | 53.66% ± 0.08 | 2.37 | 57.4% ± 0.5 |
+| 1 | 0.009 | 0.888 ± 0.009 | 54.88% ± 0.07 | 1.15 | 62.8% ± 0.4 |
+| 3 | 0.008 | 0.904 ± 0.016 | 55.15% ± 0.08 | 0.89 | 65.1% ± 0.6 |
+
+- With identical degrees, dissolving the circles removes 83% of the error (5.4 → 0.9
+  points), and the result is stable across seeds (sd under 0.1 points).
+- Unlike SNAP Facebook, the error does not go to zero and |λ₂| stays near 0.9. A sparse
+  network with many one-friend accounts mixes slowly even when wired at random, so
+  degrees alone leave a small residual. On LastFM the answer is "mostly the circles,
+  partly the sparseness".
+
+Figure: `figures/second_network.png`. Tables: `second_network_*.csv`.
+
 ## What this does and does not establish
 
 - It shows that, in this model, feed bias inflates well-connected views, random
   exposure deflates them, and community structure decides how strongly.
 - It does not show that people believe what they see, that real feeds follow `d^β`,
   or that opinions track connectedness.
-- Evidence is thin in two places: one real network (a 2012 Facebook sample built
-  from ten ego networks), and a proof of the formula that the group still has to
-  check by hand. The rewiring result is stable across 10 seeds.
+- On two real networks the direction is the same: random exposure cuts the share
+  more than the shortcut predicts, and rewiring with the same degrees removes most or
+  all of the gap. The size differs a lot (17 points and 5 points), and the claim that a
+  few eigenvalues near 1 are responsible holds only for SNAP Facebook.
+- Evidence is still thin: two networks is not many, both are samples chosen by SNAP,
+  and the proof of the formula still has to be checked by hand by the group. The
+  rewiring results are stable across 10 seeds on both networks.
 - We did not find the formula or the rewiring experiment stated for this model in
   the literature, but the search was short ([RELATED_WORK.md](../RELATED_WORK.md)).
 
@@ -244,11 +311,11 @@ K = 20, 0.004 at K = 50. `k_step_approximation.csv`.
 - The update drew new random views for each setting; here the same 50 (seed 2) are
   reused, so random-view means and sds differ in the third decimal.
 
-## G. The two networks
+## G. The three networks
 
-| | SNAP | Simulated |
-|---|---|---|
-| accounts / friendships | 4,039 / 88,234 | 4,039 / 88,374 |
-| mean / max / min degree | 43.7 / 1045 / 1 | 43.8 / 479 / 22 |
-| average clustering | 0.606 | 0.037 |
-| second-largest eigenvalue modulus (β = 0) | 0.99916 | 0.29524 |
+| | SNAP | LastFM | Simulated |
+|---|---|---|---|
+| accounts / friendships | 4,039 / 88,234 | 7,624 / 27,806 | 4,039 / 88,374 |
+| mean / max / min degree | 43.7 / 1045 / 1 | 7.3 / 216 / 1 | 43.8 / 479 / 22 |
+| average clustering | 0.606 | 0.219 | 0.037 |
+| second-largest eigenvalue modulus (β = 0) | 0.99916 | 0.99050 | 0.29524 |

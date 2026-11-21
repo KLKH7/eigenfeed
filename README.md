@@ -49,6 +49,19 @@ rewirings. So it is the friend circles, not the degrees.
 | Shortcut's error | 17 points | under 0.1 | under 0.1 |
 | Users who see a majority among friends | 26% | 77% | 25% |
 
+**4. Does it hold elsewhere?** On a second real network (SNAP LastFM Asia, 7,624
+accounts) the same three steps point the same way, with a smaller effect: the shortcut
+overshoots by 5 points instead of 17, and rewiring removes 83% of that. The error
+there is spread over about a thousand eigenvalues between 0.5 and 0.99, so "a handful
+of eigenvalues near 1" is a feature of the Facebook sample, not a general law.
+
+| α = 0.85, top-20% view | SNAP Facebook | SNAP LastFM |
+|---|---|---|
+| Apparent share, real network | 34.6% | 50.7% |
+| Shortcut's prediction | 51.8% | 56.0% |
+| Apparent share after full rewiring (10 seeds) | 51.8% | 55.2% |
+| Second-largest eigenvalue, real → rewired | 0.9992 → 0.44 | 0.9905 → 0.90 |
+
 Full numbers, supporting checks and caveats: [results/SUMMARY.md](results/SUMMARY.md).
 How this sits next to recent research: [RELATED_WORK.md](RELATED_WORK.md).
 
@@ -111,7 +124,8 @@ The three layers of the argument:
 | `python -m scripts.task4_main_comparison` | 1. the α × β grid | `main_comparison.csv`, `local_majority.csv`, heatmaps |
 | `python -m scripts.task6_approximation` | 2. the shortcut and where it fails | `approximation.csv`, `eigenvalues.csv`, figure |
 | `python -m scripts.task9_spectral_error` | 2. the exact eigenvalue formula | `spectral_error.csv`, `spectral_error_bands.csv`, `k_step_approximation.csv`, figure |
-| `python -m scripts.task10_rewiring` | 3. change the links, keep the degrees | `rewiring.csv`, figure |
+| `python -m scripts.task10_rewiring` | 3. change the links, keep the degrees | `rewiring.csv`, `rewiring_summary.csv`, figure |
+| `python -m scripts.task11_second_network` | all three, on a second real network | `second_network_*.csv`, figure |
 
 Supporting checks:
 
@@ -123,7 +137,7 @@ Supporting checks:
 | `python -m scripts.task5_partial_views` | what if views are only partly tied to connectedness? | `partial_views.csv`, figure |
 | `python -m scripts.task7_convergence` | how fast does power iteration converge? | `convergence.csv`, `convergence_summary.csv`, figure |
 | `python scripts/update_analysis.py` | original analysis from the project update | printed |
-| `pytest` | 68 checks, including a six-account example solvable by hand | |
+| `pytest` | 74 checks, including a six-account example solvable by hand | |
 
 All random seeds are fixed, so reruns give the same numbers. The simulated network
 is Barabási–Albert with `n = 4039`, `m = 22`, `seed = 1`.
@@ -160,7 +174,7 @@ simulated network has none above 0.3.
 
 ```
 src/        model code, one short function per quantity
-  networks.py   load SNAP, build the simulated network, six-account example
+  networks.py   load SNAP and LastFM, build the simulated network, six-account example
   model.py      P, G, eigenvalues, and π four ways
   measures.py   apparent share, p*, local majority, the approximation
 scripts/    one script per experiment
@@ -171,8 +185,8 @@ reports/    the written project update (LaTeX + PDF)
 
 ## Limits
 
-This is a model, not a measurement of any real platform. It uses one real network
-(a 2012 Facebook sample) and one simulated one, assigns views by degree or at
+This is a model, not a measurement of any real platform. It uses two real networks
+(a 2012 Facebook sample and a Last.fm sample) and one simulated one, assigns views by degree or at
 random rather than from opinion data, and assumes the feed weight `d^β`. It says
 what network structure and feed design *can* do to visibility, not what people
 come to believe.

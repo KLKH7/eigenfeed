@@ -10,4 +10,5 @@ python -m scripts.task6_approximation
 python -m scripts.task7_convergence
 python -m scripts.task9_spectral_error
 python -m scripts.task10_rewiring
+python -m scripts.task11_second_network
 pytest

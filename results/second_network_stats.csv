@@ -1,0 +1,4 @@
+network,nodes,edges,connected,mean_degree,max_degree,min_degree,average_clustering,bipartite
+snap,4039,88234,True,43.69101262688784,1045,1,0.6055467186200876,False
+lastfm,7624,27806,True,7.2943336831059815,216,1,0.2194184243270858,False
+simulated,4039,88374,True,43.76033671700916,479,22,0.03748825624003363,False

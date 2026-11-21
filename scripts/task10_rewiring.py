@@ -46,7 +46,11 @@ def rewired_snap(swap_fraction, seed):
 
 
 def measure(swap_fraction, seed):
-    graph = rewired_snap(swap_fraction, seed)
+    return measure_graph(rewired_snap(swap_fraction, seed), swap_fraction, seed)
+
+
+def measure_graph(graph, swap_fraction, seed):
+    """All the quantities we track, for one (already rewired) network."""
     A, deg = networks.adjacency_and_degrees(graph, nodelist=sorted(graph.nodes()))
     n = deg.size
     order = measures.connectedness_order(deg)
