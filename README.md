@@ -31,9 +31,16 @@ the same size.*
   circles trap the walker (second eigenvalue 0.9992 against 0.295 simulated), so a
   random jump rarely leads back to the global hubs.
 - **The textbook shortcut `p[αr + (1 − α)]` breaks on real data.** It is accurate to
-  0.1 points on the simulated network and off by 17 points on SNAP.
+  0.1 points on the simulated network and off by 17 points on SNAP. We give an exact
+  eigenvalue formula for the error: on SNAP, 6 of 4,039 eigenvalues carry 65% of it.
+- **Friend circles protect.** Rewire SNAP so every account keeps its number of
+  friends but the circles dissolve, and the same 20% view jumps from 35% to 52% of
+  what is seen (α = 0.85). Degrees alone do not determine visibility.
 
-Full numbers and caveats: [results/SUMMARY.md](results/SUMMARY.md).
+![rewiring](results/figures/rewiring.png)
+
+Full numbers and caveats: [results/SUMMARY.md](results/SUMMARY.md). How this sits next to
+recent research: [RELATED_WORK.md](RELATED_WORK.md).
 
 ## The model
 
@@ -96,8 +103,10 @@ and `stationary_walk` (one long simulated walk).
 | `python -m scripts.task5_partial_views` | what if views are only partly tied to connectedness? | `partial_views.csv`, figure |
 | `python -m scripts.task6_approximation` | when does the shortcut formula work? | `approximation.csv`, `eigenvalues.csv`, figure |
 | `python -m scripts.task7_convergence` | how fast does power iteration converge? | `convergence.csv`, `convergence_summary.csv`, figure |
+| `python -m scripts.task9_spectral_error` | which eigenvalues cause the approximation error? | `spectral_error.csv`, `spectral_error_bands.csv`, `k_step_approximation.csv`, figure |
+| `python -m scripts.task10_rewiring` | is it the friend circles or the degrees? | `rewiring.csv`, figure |
 | `python scripts/update_analysis.py` | original analysis from the project update | printed |
-| `pytest` | 60 checks, including a six-account example solvable by hand | |
+| `pytest` | 68 checks, including a six-account example solvable by hand | |
 
 All random seeds are fixed, so reruns give the same numbers. The simulated network
 is Barabási–Albert with `n = 4039`, `m = 22`, `seed = 1`.

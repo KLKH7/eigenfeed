@@ -8,4 +8,6 @@ python -m scripts.task4_main_comparison
 python -m scripts.task5_partial_views
 python -m scripts.task6_approximation
 python -m scripts.task7_convergence
+python -m scripts.task9_spectral_error
+python -m scripts.task10_rewiring
 pytest

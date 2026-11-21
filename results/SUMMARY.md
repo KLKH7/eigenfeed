@@ -129,8 +129,8 @@ Top-20% view, beta = 0:
   36.4% after one step and still only 45.1% after 60 steps (limit 57.4%): a walker
   dropped at a random account stays inside that account's friend circle and rarely
   reaches the global hubs before the next random jump. (`figures/approximation.png`, middle panel.)
-- We only have two networks, so "error grows as mixing slows" rests on two clusters of
-  points, not a fitted curve. A bound in terms of |lambda_2| is still to be proved.
+- With only two networks, "error grows as mixing slows" rests on two clusters of
+  points. Tasks 9 and 10 below add an exact formula, a bound and a rewiring experiment.
 
 ## Convergence (task 7)
 
@@ -149,6 +149,65 @@ The eigenvalues of G are 1 and alpha times the other eigenvalues of P, so the ra
 `alpha^k` line and random exposure is the only thing that makes it converge quickly.
 On the simulated network |lambda_2| = 0.295 dominates and alpha hardly matters.
 See `figures/convergence.png`.
+
+## Further work after the summary above (tasks 9 and 10)
+
+### An exact formula for the approximation error (task 9)
+
+Let `pi1` be the alpha = 1 stationary distribution, `u` the uniform distribution, and
+let `a_j` be the weight the view puts on eigenvalue `lambda_j` of P
+(`model.spectral_weights`; `a_1 = pi1(S) = p r` and the `a_j` sum to `p`). Then
+
+    exact apparent share = sum_j a_j (1 - alpha) / (1 - alpha lambda_j)
+    approximation error  = -alpha (1 - alpha) sum_{j>=2} a_j lambda_j / (1 - alpha lambda_j)
+    |error| <= alpha (1 - alpha) |lambda_2| / (1 - alpha |lambda_2|) * sqrt(chi2 * p r (1 - p r))
+
+with `chi2 = (1/n^2) sum_i 1/pi1_i - 1`. Here `|lambda_2|` is the second-largest modulus.
+
+- The formula reproduces the solver to 5 decimals on both networks for every alpha
+  (`spectral_error.csv`), so it is a complete explanation of the error, not a fit.
+- **On SNAP a handful of eigenvalues do the damage.** At alpha = 0.85 the error is
+  17.1 points; the 6 eigenvalues above 0.99 contribute 11.1 of them and the 13 between
+  0.9 and 0.99 another 3.9. The other 4,019 eigenvalues contribute 2.1 points in total.
+  On the simulated network no eigenvalue exceeds 0.3 and the total is 0.04 points.
+- **The bound holds but is loose**: 0.72 against an actual 0.17 on SNAP, 0.014 against
+  0.0004 on the simulated network (alpha = 0.85). It is a correct statement that the
+  error vanishes as `|lambda_2|` falls, not a sharp estimate.
+- **A simple fix.** Follow the first K feed steps exactly and assume mixing afterwards
+  (K = 1 is the original approximation). On SNAP at alpha = 0.85 the error is 17.1
+  points at K = 1, 3.3 at K = 10, 0.6 at K = 20 and 0.004 at K = 50. On the simulated
+  network K = 5 is already exact to 6 decimals.
+
+This answers the "still developing" item in section 4 of the project update. The proof
+is the three lines above plus Cauchy–Schwarz and is written out in the docstrings of
+`src/model.py`; it still needs to be checked by hand by the group.
+
+### Is it the friend circles or the degrees? (task 10)
+
+We rewired SNAP with degree-preserving edge swaps, so every account keeps its number of
+friends and r, the top-20% set and the approximation are all unchanged.
+
+| swaps per friendship | clustering | \|lambda_2\| | top-20% share (alpha = 0.85) | p* | local measure (top 20%) |
+|---|---|---|---|---|---|
+| 0 (real SNAP) | 0.606 | 0.9992 | 34.6% | 31.3% | 26.5% |
+| 0.03 | 0.502 | 0.942 | 39.5% | 27.6% | 27.2% |
+| 0.1 | 0.339 | 0.842 | 44.6% | 23.8% | 28.8% |
+| 0.3 | 0.130 | 0.628 | 49.0% | 20.7% | 35.6% |
+| 1 | 0.064 | 0.506 | 51.4% | 19.1% | 67.1% |
+| 3 | 0.067 | 0.376 | 51.8% | 18.8% | 77.7% |
+
+The approximation says 51.8% in every row.
+
+- **Friend circles, not degrees, explain the SNAP results.** With identical degrees the
+  apparent share moves from 34.6% to 51.8% as the circles dissolve, and the
+  approximation error falls from 17 points to under 0.1.
+- **Real community structure protects against the illusion.** In real SNAP the
+  best-connected 20% get 35% of exposure and 26% of users see a friend majority; in
+  the rewired version with the same degrees they get 52% and 78% of users see a
+  majority. The simulated network overstated the effect for this reason.
+- **This fills the gap noted in task 6**: error against spectral gap is now a curve
+  with eight points per alpha, falling steadily as the gap opens (`figures/rewiring.png`).
+- Caveat: one rewiring seed per point, and one real network.
 
 ## Differences from the project update
 

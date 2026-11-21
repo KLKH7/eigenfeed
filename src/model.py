@@ -196,3 +196,53 @@ def extreme_feed_eigenvalues(A, deg, beta):
 def second_eigenvalue_modulus(lambda_2, lambda_min):
     """Second-largest |eigenvalue| of P. It sets how fast x P^k settles (like |lambda_2|^k)."""
     return max(abs(lambda_2), abs(lambda_min))
+
+
+# ---------------------------------------------------------------- spectral view of a set
+
+def spectral_weights(A, deg, beta, holders):
+    """Eigenvalues lambda_j of P and the weights a_j that a view S puts on them.
+
+    With pi1 the alpha = 1 stationary distribution, C = diag(sqrt(pi1)) and
+    S_sym = C P C^{-1} = sum_j lambda_j v_j v_j^T (orthonormal v_j), we get for
+    the uniform distribution u and the indicator 1_S of the holders
+
+        (u P^k)(S) = (u C^{-1}) S_sym^k (C 1_S) = sum_j lambda_j^k a_j ,
+        a_j = (u C^{-1} v_j) * (v_j^T C 1_S).
+
+    The j = 1 term (lambda = 1) is a_1 = pi1(S); the others decay like lambda_j^k.
+    Returns (eigenvalues, weights), sorted from largest eigenvalue to smallest.
+    Dense: takes several seconds at n = 4039.
+    """
+    n = deg.size
+    c = np.sqrt(stationary_exact(A, deg, beta))
+    eigenvalues, vectors = np.linalg.eigh(symmetric_form(A, deg, beta).toarray())
+    left = (1 / (n * c)) @ vectors              # u C^{-1} v_j for every j
+    right = c[holders] @ vectors[holders, :]    # v_j^T C 1_S for every j
+    largest_first = np.argsort(-eigenvalues)
+    return eigenvalues[largest_first], (left * right)[largest_first]
+
+
+def share_from_spectrum(eigenvalues, weights, alpha):
+    """Exact apparent share from the spectral weights.
+
+    pi = (1 - alpha) sum_k alpha^k u P^k, and summing the geometric series in each
+    eigen-direction gives
+        pi(S) = sum_j a_j (1 - alpha) / (1 - alpha lambda_j).
+    (The lambda = 1 term is just a_1 = pi1(S).)
+    """
+    return np.sum(weights * (1 - alpha) / (1 - alpha * eigenvalues))
+
+
+def approximation_error_bound(pi1, pi1_of_holders, slem, alpha):
+    """Upper bound on |p[alpha r + (1 - alpha)] - exact apparent share|.
+
+    The error is  -alpha (1 - alpha) sum_{j >= 2} a_j lambda_j / (1 - alpha lambda_j).
+    Each |lambda_j / (1 - alpha lambda_j)| is at most slem / (1 - alpha slem), and by
+    Cauchy-Schwarz  sum_{j >= 2} |a_j| <= sqrt(chi2 * pi1(S) (1 - pi1(S)))  where
+    chi2 = (1/n^2) sum_i 1/pi1_i - 1  measures how far uniform is from pi1.
+    """
+    n = pi1.size
+    chi2 = np.sum(1 / pi1) / n ** 2 - 1
+    spread = np.sqrt(chi2 * pi1_of_holders * (1 - pi1_of_holders))
+    return alpha * (1 - alpha) * slem / (1 - alpha * slem) * spread
