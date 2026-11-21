@@ -51,11 +51,11 @@ It takes a few minutes. To run one step at a time:
 | `python scripts/update_analysis.py` | original analysis from the project update (simulated network) | printed |
 | `python -m scripts.download_snap` | downloads the SNAP ego-Facebook edge list | `data/raw/` |
 | `python -m scripts.task2_check_snap` | checks 4,039 nodes, 88,234 edges, connected | `results/network_stats.csv` |
-| `python -m scripts.task3_three_ways` | pi by linear solve, power iteration and one long walk | `results/three_ways.csv` |
+| `python -m scripts.task3_three_ways` | pi by linear solve, power iteration and one long walk | `results/three_ways.csv`, `results/walk_length.csv` |
 | `python -m scripts.task4_main_comparison` | alpha x beta grid on both networks | `results/main_comparison.csv`, `results/local_majority.csv`, heatmaps |
 | `python -m scripts.task5_partial_views` | views only partly tied to connectedness (q from 0 to 1) | `results/partial_views.csv`, figure |
 | `python -m scripts.task6_approximation` | approximation error and second eigenvalue | `results/approximation.csv`, `results/eigenvalues.csv`, figures |
-| `python -m scripts.task7_convergence` | power-iteration error against k | `results/convergence.csv`, figure |
+| `python -m scripts.task7_convergence` | power-iteration error against k | `results/convergence.csv`, `results/convergence_summary.csv`, figure |
 | `pytest` | all the checks | |
 
 All random seeds are fixed inside the scripts, so reruns give the same numbers.
