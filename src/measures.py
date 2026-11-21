@@ -57,24 +57,23 @@ def approximate_share(p, r, alpha):
 def mixed_order(order, q, rng):
     """Ordering of all accounts that is only partly tied to connectedness.
 
-    We fill positions one at a time. With probability q the next position goes to
-    the best-connected account not yet used; otherwise to a random unused account.
-    q = 1 gives the degree ordering, q = 0 a uniformly random ordering.
-    The view of size k is held by the first k accounts of the result.
+    `order` is the ranking by degree. Position j of the new ordering goes to the
+    j-th best-connected account with probability q; otherwise (or if that account
+    was already used) it goes to a random account that has not been used yet.
+    q = 1 gives the degree ordering back, q = 0 a uniformly random ordering.
+
+    A view of size k is held by the first k accounts of the result, so roughly a
+    fraction q of its holders are top-k accounts and the rest are random.
     """
     n = order.size
     random_order = rng.permutation(n)
-    use_top = rng.random(n) < q
+    keep_top = rng.random(n) < q
     used = np.zeros(n, dtype=bool)
     result = np.empty(n, dtype=int)
-    next_top = 0       # position in `order` of the next candidate
-    next_random = 0    # position in `random_order` of the next candidate
+    next_random = 0    # position in random_order of the next candidate
     for position in range(n):
-        if use_top[position]:
-            while used[order[next_top]]:
-                next_top += 1
-            account = order[next_top]
-        else:
+        account = order[position]
+        if not keep_top[position] or used[account]:
             while used[random_order[next_random]]:
                 next_random += 1
             account = random_order[next_random]
