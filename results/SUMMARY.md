@@ -9,7 +9,8 @@ All numbers come from the CSV files in this folder and can be regenerated with
 project update (n = 4039, m = 22, seed = 1), used only as a contrast.
 
 The answer has three layers, then a replication on a second real network and a
-follow-up that separates two kinds of structure.
+follow-up that separates two kinds of structure, and a test of whether the explanation
+can be turned into a better prediction.
 
 | | Layer | Script | Result |
 |---|---|---|---|
@@ -18,6 +19,7 @@ follow-up that separates two kinds of structure.
 | 3 | Test (extension) | `task10_rewiring` | Rewire SNAP keeping every degree: those eigenvalues disappear and so does the drop. |
 | 4 | Replication | `task11_second_network` | On a second real network (LastFM) all three layers hold in direction; the effect is a third the size and is spread over many eigenvalues, not a handful. |
 | 5 | Which structure | `task12_which_structure` | Keep the communities and randomise everything inside them: 86% of the gap survives on SNAP Facebook, 46% on LastFM. Large communities are the main cause on Facebook; on LastFM finer structure matters as much. |
+| 6 | Corrected shortcut | `task13_corrected_shortcut` | Treating the largest eigenvalues exactly gets within 1 point with 25 eigenvalues on SNAP Facebook but needs 221 on LastFM. Following the first 20 feed steps exactly does better on both, with no eigenvalues. |
 
 ---
 
@@ -271,6 +273,80 @@ community method or seed would shift the split.
 
 Figure: `figures/which_structure.png`. Tables: `which_structure*.csv`.
 
+## 6. Can the explanation be turned into a better prediction?
+
+The shortcut treats every eigenvalue except λ₁ = 1 as if it were 0. A natural repair:
+treat the m largest eigenvalues after λ₁ exactly and only the rest as 0. Since the
+weights a_j add up to p, this needs only those m eigenvalues and their eigenvectors,
+which a sparse solver finds without computing the whole spectrum
+(`model.corrected_share`; m = 0 is the shortcut, m = n − 1 is exact).
+
+Error of the corrected shortcut (corrected − exact, percentage points), top-20% view,
+α = 0.85:
+
+| m | SNAP Facebook | LastFM | Simulated |
+|---|---|---|---|
+| 0 (shortcut) | 17.13 | 5.39 | −0.04 |
+| 1 | 12.73 | 5.38 | −0.04 |
+| 6 | 6.04 | 4.46 | −0.04 |
+| 10 | 2.32 | 4.40 | −0.04 |
+| 20 | 2.08 | 3.84 | −0.05 |
+| 50 | −0.01 | 3.32 | −0.05 |
+| 100 | −0.34 | 2.20 | −0.06 |
+| 200 | −0.35 | 1.12 | −0.08 |
+| 500 | −0.35 | 0.24 | −0.12 |
+| 1000 | −0.33 | −0.29 | −0.18 |
+
+Eigenvalues needed before the error stays within 1 point:
+
+| α | SNAP Facebook (of 4,038) | LastFM (of 7,623) |
+|---|---|---|
+| 0.95 | 21 | 106 |
+| 0.85 | 25 | 221 |
+| 0.7 | 25 | 263 |
+| 0.5 | 21 | 5,471 |
+
+- **On SNAP Facebook a short correction works.** About 25 eigenvalues (0.6% of the
+  spectrum) bring a 17-point error within 1 point at every α.
+- **On LastFM it does not.** It takes over 200 eigenvalues, because the error there
+  is spread over about a thousand of them (section 4).
+- **It stalls near 0.3 points.** After the large eigenvalues are corrected the error
+  overshoots to about −0.35 (SNAP) and stays there until the very end. The negative
+  eigenvalues, thousands of them, each contribute a tiny amount of the opposite sign,
+  and they come last in this order. At α = 0.5 on LastFM that overshoot passes 1 point,
+  which is why the last cell of the table is so large. (The near-zero error at m = 50
+  on SNAP is the error changing sign, not real accuracy.)
+- **Even the best possible choice of eigenvalues is not short.** Picking the m terms
+  with the largest contributions, which needs the whole spectrum, takes 10 terms for
+  1 point and 341 for 0.1 points on SNAP, and 118 and 1,104 on LastFM.
+
+**A simpler repair beats it.** Follow the first K feed steps after a random jump
+exactly, then assume the walk has mixed (appendix E). This needs K multiplications by
+P and no eigenvalues. Error in percentage points at α = 0.85:
+
+| K | SNAP Facebook | LastFM | Simulated |
+|---|---|---|---|
+| 1 (shortcut) | 17.13 | 5.39 | −0.04 |
+| 5 | 8.17 | 1.65 | 0.00 |
+| 10 | 3.32 | 0.46 | 0.00 |
+| 20 | 0.58 | 0.05 | 0.00 |
+| 50 | 0.004 | 0.000 | 0.00 |
+
+Twenty steps are within 1 point on both real networks and fifty are essentially exact.
+The reason is that K steps handle all eigenvalues at once: what is left of eigenvalue
+λ_j after K steps is (αλ_j)^K, which is small for every eigenvalue once K is a few
+times 1/(1 − α).
+
+So the eigenvalues are the right tool for *explaining* the gap (which structure, which
+network, why the simulated network shows none), and the wrong tool for *computing* the
+share. In practice neither repair is needed: the exact share is one sparse linear
+solve. Their value is in what they show.
+
+The sparse solver was checked against the full spectrum at m = 20: the two corrected
+shares agree to 13 decimals on all three networks.
+
+Figure: `figures/corrected_shortcut.png`. Tables: `corrected_shortcut*.csv`.
+
 ## What this does and does not establish
 
 - It shows that, in this model, feed bias inflates well-connected views, random
@@ -353,7 +429,8 @@ depend on α or β.
 
 Follow the first K feed steps exactly, then assume mixing (K = 1 is the naive
 prediction). Error on SNAP at α = 0.85: 17.1 points at K = 1, 3.3 at K = 10, 0.6 at
-K = 20, 0.004 at K = 50. `k_step_approximation.csv`.
+K = 20, 0.004 at K = 50. `k_step_approximation.csv`. Section 6 compares this with an
+eigenvalue-based repair on all three networks.
 
 ## F. Against the project update
 

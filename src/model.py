@@ -234,6 +234,39 @@ def share_from_spectrum(eigenvalues, weights, alpha):
     return np.sum(weights * (1 - alpha) / (1 - alpha * eigenvalues))
 
 
+def leading_spectral_weights(A, deg, beta, holders, m):
+    """The m + 1 largest eigenvalues of P and the weights a_j of a view on them.
+
+    Same quantities as spectral_weights, but found with the sparse solver, which
+    only computes the top of the spectrum. Cheap even when n is large.
+    Returns (eigenvalues, weights), largest eigenvalue (= 1) first.
+    """
+    n = deg.size
+    c = np.sqrt(stationary_exact(A, deg, beta))
+    eigenvalues, vectors = spla.eigsh(symmetric_form(A, deg, beta), k=m + 1, which="LA")
+    left = (1 / (n * c)) @ vectors
+    right = c[holders] @ vectors[holders, :]
+    largest_first = np.argsort(-eigenvalues)
+    return eigenvalues[largest_first], (left * right)[largest_first]
+
+
+def corrected_share(p, eigenvalues, weights, alpha):
+    """The shortcut, corrected with the leading eigenvalues of P.
+
+    The exact share is  sum_j a_j (1 - alpha) / (1 - alpha lambda_j).  The shortcut
+    p[alpha r + (1 - alpha)] keeps the first term (a_1 = p r, lambda_1 = 1) and
+    treats every other eigenvalue as if it were 0, which turns its term into
+    (1 - alpha) a_j. Here we treat the eigenvalues we are given exactly and only
+    the remaining ones as 0. Because all the a_j add up to p, the remaining ones
+    add up to p minus the weights we were given, so nothing else is needed.
+
+    Give only (1, a_1) and this is the shortcut; give every eigenvalue and it is exact.
+    """
+    exact_part = np.sum(weights * (1 - alpha) / (1 - alpha * eigenvalues))
+    rest = (1 - alpha) * (p - np.sum(weights))
+    return exact_part + rest
+
+
 def approximation_error_bound(pi1, pi1_of_holders, slem, alpha):
     """Upper bound on |p[alpha r + (1 - alpha)] - exact apparent share|.
 
