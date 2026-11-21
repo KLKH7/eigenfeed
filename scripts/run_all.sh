@@ -1,5 +1,6 @@
 #!/bin/bash
 # Reproduce every result. Run from the repository root:  bash scripts/run_all.sh
+# Takes about 32 minutes on a laptop; most of that is the three rewiring experiments.
 set -e
 python -m scripts.download_snap
 python -m scripts.task2_check_snap

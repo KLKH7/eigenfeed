@@ -187,8 +187,11 @@ def extreme_feed_eigenvalues(A, deg, beta):
     second-largest modulus is the bigger of |lambda_2| and |lambda_min|.
     """
     S = symmetric_form(A, deg, beta)
-    largest = spla.eigsh(S, k=3, which="LA", return_eigenvectors=False)
-    smallest = spla.eigsh(S, k=1, which="SA", return_eigenvectors=False)
+    # The solver is iterative. Without v0 it starts from a random vector, and the
+    # answer changes in the last decimals from run to run; a fixed start avoids that.
+    start = np.ones(deg.size)
+    largest = spla.eigsh(S, k=3, which="LA", return_eigenvectors=False, v0=start)
+    smallest = spla.eigsh(S, k=1, which="SA", return_eigenvectors=False, v0=start)
     lambda_2 = np.sort(largest)[::-1][1]
     return lambda_2, smallest[0]
 
@@ -243,7 +246,9 @@ def leading_spectral_weights(A, deg, beta, holders, m):
     """
     n = deg.size
     c = np.sqrt(stationary_exact(A, deg, beta))
-    eigenvalues, vectors = spla.eigsh(symmetric_form(A, deg, beta), k=m + 1, which="LA")
+    # v0 fixes the starting vector of the iterative solver, so reruns agree exactly.
+    eigenvalues, vectors = spla.eigsh(symmetric_form(A, deg, beta), k=m + 1, which="LA",
+                                      v0=np.ones(n))
     left = (1 / (n * c)) @ vectors
     right = c[holders] @ vectors[holders, :]
     largest_first = np.argsort(-eigenvalues)
