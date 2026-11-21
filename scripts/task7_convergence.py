@@ -78,18 +78,20 @@ def main():
     table.to_csv(RESULTS / "convergence.csv", index=False)
     make_figure(table, slems)
 
-    # Summary: number of steps to reach an L1 error of 1e-6, and the measured rate.
-    print("steps needed for L1 error < 1e-6 (blank = not reached in", N_STEPS, "steps)")
+    # Summary table: number of steps needed to reach an L1 error of 1e-6.
+    rows = []
     for name in networks.NETWORK_NAMES:
         for alpha in ALPHAS:
             part = table[(table["network"] == name) & (table["alpha"] == alpha)]
             reached = part[part["L1_error"] < 1e-6]["k"]
-            steps = int(reached.iloc[0]) if len(reached) else ""
-            errors = part["L1_error"].values
-            usable = errors[20:41]                     # measure the rate on steps 20..40
-            rate = (usable[-1] / usable[0]) ** (1 / 20) if usable[-1] > FLOOR else float("nan")
-            print(f"  {name:10s} alpha={alpha:<4} steps={steps!s:>4}  measured rate {rate:.4f}  "
-                  f"alpha*|lambda_2| = {alpha * slems[name]:.4f}")
+            rows.append({"network": name, "alpha": alpha,
+                         "second_eigenvalue_modulus": slems[name],
+                         "alpha_times_slem": alpha * slems[name],
+                         "steps_to_1e-6": int(reached.iloc[0]) if len(reached) else None,
+                         "L1_error_at_150": part["L1_error"].iloc[-1]})
+    summary = pd.DataFrame(rows)
+    summary.to_csv(RESULTS / "convergence_summary.csv", index=False)
+    print(summary.to_string(index=False))
 
 
 if __name__ == "__main__":
