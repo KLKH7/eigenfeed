@@ -8,39 +8,48 @@ distribution π, is "what gets seen". A view's *apparent share* is the π-mass o
 the accounts that hold it, and it can be far larger than the fraction of accounts
 that actually hold it.
 
-![p* heatmaps](results/figures/heatmap_p_star.png)
+## The question
 
-*p\* is the smallest fraction of best-connected accounts whose view passes 50% of
-what is seen. Left: the real SNAP Facebook network. Right: a simulated network of
-the same size.*
+**Why does a little random exposure cut the apparent share of a well-connected view
+so sharply on a real network?**
 
-## What we found
+On the SNAP Facebook network, a view held by the best-connected 20% of accounts fills
+57% of what is seen. Let the feed show a random account just 5% of the time and that
+falls to 39%. On a simulated network of the same size it barely moves (45% to 43%).
 
-| | SNAP Facebook | Simulated |
-|---|---|---|
-| Apparent share of a view held by the best-connected 20% (feed only) | **57%** | 45% |
-| Same, with a strong popularity boost (β = 1) | **90%** | 78% |
-| Accounts needed to fill half the feed (β = 1) | **4.6%** | 3.1% |
-| Same view after 5% random exposure (β = 0) | 39% | 43% |
-| Apparent share of a view held by a *random* 20% | 20% | 20% |
+![apparent share heatmaps](results/figures/heatmap_top20_share.png)
 
-- **Structure alone inflates well-connected views, never random ones.**
-- **A popularity boost in the feed makes it much worse.** With β = 1, under 5% of
-  accounts fill half of what is seen.
-- **A little random exposure is a strong antidote on real networks.** Real friend
-  circles trap the walker (second eigenvalue 0.9992 against 0.295 simulated), so a
-  random jump rarely leads back to the global hubs.
-- **The textbook shortcut `p[αr + (1 − α)]` breaks on real data.** It is accurate to
-  0.1 points on the simulated network and off by 17 points on SNAP. We give an exact
-  eigenvalue formula for the error: on SNAP, 6 of 4,039 eigenvalues carry 65% of it.
-- **Friend circles protect.** Rewire SNAP so every account keeps its number of
-  friends but the circles dissolve, and the same 20% view jumps from 35% to 52% of
-  what is seen (α = 0.85). Degrees alone do not determine visibility.
+*Apparent share of the top-20% view for every feed bias β and random exposure 1 − α.
+Left: real SNAP Facebook. Right: simulated network.*
+
+## The answer, in three layers
+
+**1. Observation.** Feed bias inflates the view (up to 90% at β = 1) and random
+exposure deflates it. On SNAP the first 5% of random exposure removes 18 points;
+the next 45% removes only 11 more. A randomly held 20% view always stays at 20%.
+
+**2. Explanation.** We derive an exact formula that splits the apparent share into one
+term per eigenvalue of the feed matrix `P`. Terms with eigenvalues near 1 are the
+ones a random jump wipes out. SNAP has 6 eigenvalues above 0.99 (out of 4,039), one
+per tight friend circle, and they account for 11 of the 17 points by which the
+textbook shortcut `p[αr + (1 − α)]` overshoots. The simulated network has none: its
+second eigenvalue is 0.295 against SNAP's 0.9992.
+
+**3. Test.** Rewire SNAP so every account keeps its number of friends but the circles
+dissolve. The eigenvalues near 1 disappear, and the same view climbs from 35% to the
+52% the shortcut predicts (α = 0.85). So it is the friend circles, not the degrees.
 
 ![rewiring](results/figures/rewiring.png)
 
-Full numbers and caveats: [results/SUMMARY.md](results/SUMMARY.md). How this sits next to
-recent research: [RELATED_WORK.md](RELATED_WORK.md).
+| | Real SNAP | Rewired, same degrees | Simulated |
+|---|---|---|---|
+| Second-largest eigenvalue | 0.9992 | 0.376 | 0.295 |
+| Top-20% apparent share, α = 0.85 | 34.6% | 51.8% | 40.9% |
+| Shortcut's error | 17 points | under 0.1 | under 0.1 |
+| Users who see a majority among friends | 26% | 78% | 25% |
+
+Full numbers, supporting checks and caveats: [results/SUMMARY.md](results/SUMMARY.md).
+How this sits next to recent research: [RELATED_WORK.md](RELATED_WORK.md).
 
 ## The model
 
@@ -94,17 +103,24 @@ and `stationary_walk` (one long simulated walk).
 
 ## Experiments
 
+The three layers of the argument:
+
+| Command | Layer | Output in `results/` |
+|---|---|---|
+| `python -m scripts.task4_main_comparison` | 1. the α × β grid | `main_comparison.csv`, `local_majority.csv`, heatmaps |
+| `python -m scripts.task6_approximation` | 2. the shortcut and where it fails | `approximation.csv`, `eigenvalues.csv`, figure |
+| `python -m scripts.task9_spectral_error` | 2. the exact eigenvalue formula | `spectral_error.csv`, `spectral_error_bands.csv`, `k_step_approximation.csv`, figure |
+| `python -m scripts.task10_rewiring` | 3. change the links, keep the degrees | `rewiring.csv`, figure |
+
+Supporting checks:
+
 | Command | Question | Output in `results/` |
 |---|---|---|
 | `python -m scripts.download_snap` | get the data | `data/raw/` (not committed) |
 | `python -m scripts.task2_check_snap` | is SNAP 4,039 nodes, 88,234 edges, connected? | `network_stats.csv` |
 | `python -m scripts.task3_three_ways` | do three ways of computing π agree? | `three_ways.csv`, `walk_length.csv` |
-| `python -m scripts.task4_main_comparison` | how do α and β change apparent share and p\*? | `main_comparison.csv`, `local_majority.csv`, heatmaps |
 | `python -m scripts.task5_partial_views` | what if views are only partly tied to connectedness? | `partial_views.csv`, figure |
-| `python -m scripts.task6_approximation` | when does the shortcut formula work? | `approximation.csv`, `eigenvalues.csv`, figure |
 | `python -m scripts.task7_convergence` | how fast does power iteration converge? | `convergence.csv`, `convergence_summary.csv`, figure |
-| `python -m scripts.task9_spectral_error` | which eigenvalues cause the approximation error? | `spectral_error.csv`, `spectral_error_bands.csv`, `k_step_approximation.csv`, figure |
-| `python -m scripts.task10_rewiring` | is it the friend circles or the degrees? | `rewiring.csv`, figure |
 | `python scripts/update_analysis.py` | original analysis from the project update | printed |
 | `pytest` | 68 checks, including a six-account example solvable by hand | |
 
@@ -119,6 +135,15 @@ simulated network reaches its long-run mix in one step; SNAP has not reached it
 after 60.
 
 ![approximation](results/figures/approximation.png)
+
+**Where the view sits in the spectrum.** SNAP puts weight on eigenvalues near 1; the
+simulated network has none above 0.3.
+
+![spectral error](results/figures/spectral_error.png)
+
+**p\*: how few accounts fill half of what is seen.**
+
+![p* heatmaps](results/figures/heatmap_p_star.png)
 
 **Views only partly tied to connectedness.**
 
