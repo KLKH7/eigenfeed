@@ -151,3 +151,8 @@ come to believe.
   NIPS 2012. https://snap.stanford.edu/data/ego-Facebook.html
 
 Built as a group project for MATH UN2015, Linear Algebra & Probability (Columbia, Fall 2026), Group 12.
+
+## License
+
+Code is released under the [MIT License](LICENSE). The SNAP dataset is not included
+in this repository and remains under its own terms.
