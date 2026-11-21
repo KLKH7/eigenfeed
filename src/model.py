@@ -159,22 +159,40 @@ def stationary_walk(P, alpha, n_steps, seed, start=0):
 
 # ---------------------------------------------------------------- eigenvalues of P
 
-def feed_eigenvalues(A, deg, beta):
-    """All eigenvalues of P, sorted from largest to smallest. They are real.
+def symmetric_form(A, deg, beta):
+    """Symmetric matrix S with the same eigenvalues as P.
 
     P is not symmetric, but S = C P C^{-1} with C = diag(sqrt(w_i s_i)) is:
         S_ij = A_ij sqrt(w_i w_j) / sqrt(s_i s_j).
-    Similar matrices have the same eigenvalues, and for a symmetric matrix
-    numpy's eigvalsh is accurate and fast enough at n = 4039.
+    Similar matrices have the same eigenvalues, so the eigenvalues of P are real,
+    and we can use the accurate solvers for symmetric matrices.
     """
     w = popularity_weights(deg, beta)
     s = friend_weight_sums(A, w)
     scale = sp.diags(np.sqrt(w / s))
-    S = (scale @ A @ scale).toarray()
+    return scale @ A @ scale
+
+
+def feed_eigenvalues(A, deg, beta):
+    """All eigenvalues of P, largest first. Dense, so best for small examples (slow at n = 4039)."""
+    S = symmetric_form(A, deg, beta).toarray()
     return np.sort(np.linalg.eigvalsh(S))[::-1]
 
 
-def second_eigenvalue_modulus(eigenvalues):
-    """Second-largest |eigenvalue|. The largest is always 1."""
-    moduli = np.sort(np.abs(eigenvalues))[::-1]
-    return moduli[1]
+def extreme_feed_eigenvalues(A, deg, beta):
+    """(lambda_2, lambda_min): second-largest and most negative eigenvalue of P.
+
+    Uses the sparse symmetric solver, which only finds the few eigenvalues at each
+    end of the spectrum. That is all we need: the largest is 1, and the
+    second-largest modulus is the bigger of |lambda_2| and |lambda_min|.
+    """
+    S = symmetric_form(A, deg, beta)
+    largest = spla.eigsh(S, k=3, which="LA", return_eigenvectors=False)
+    smallest = spla.eigsh(S, k=1, which="SA", return_eigenvectors=False)
+    lambda_2 = np.sort(largest)[::-1][1]
+    return lambda_2, smallest[0]
+
+
+def second_eigenvalue_modulus(lambda_2, lambda_min):
+    """Second-largest |eigenvalue| of P. It sets how fast x P^k settles (like |lambda_2|^k)."""
+    return max(abs(lambda_2), abs(lambda_min))
