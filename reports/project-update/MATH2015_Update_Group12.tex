@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\newcommand{\sect}[1]{\par\vspace{5pt}{\large\bfseries #1}\par\vspace{2pt}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+{\Large\bfseries Project Update: Which Views Look Like the Majority Online}\\[2pt]
+Group 12 (Direction 3) \quad Kian Kinner Lakhani (kkl2141), Mahrukh Khizar (mk5166), Brain Yuzhou Xiang (bx2248)
+
+\sect{1. Response to the review}
+\textbf{Six-account example.} We rebuilt it with mutual friendships, show $P$, and explain why the walk fails to settle (Section~2.1). This corrected our prospectus, which implied random exposure is needed for the walk to settle. That holds for the small example but not for the Facebook-sized network. In our model, random exposure matters because it changes \emph{who} gets seen.
+
+\textbf{Attention versus belief.} We agree. We add a measure closer to perception: the share of users for whom most of their friends hold the view. We call both measures \emph{exposure} and make no claim about beliefs.
+
+\textbf{Pew statistic.} Posting is not being seen, so we no longer use it as evidence about attention.
+
+\textbf{Engagement.} The walker now moves to friend $j$ with weight $w_j$, any engagement score. The exact formula still holds (Section~2.2), and $\beta$ is the case $w_j=d_j^{\beta}$. If engagement rises with popularity, leaving it out acts like a smaller $\beta$, so we would understate inflation. SNAP has no engagement data, so this is untested.
+
+\textbf{Scope.} Our one main comparison is now best-connected versus randomly chosen holders across $\alpha$ and $\beta$, including when apparent share passes 50\%. We dropped the bot and link-removal scenarios.
+
+\textbf{Proofs and theorems.} We prove the stationary formula (2.2) and show where Perron--Frobenius and the ergodic theorem act (2.1).
+
+\sect{2. Progress}
+\textbf{2.1 Six accounts with mutual friendships.} The friendships are A--B, A--C, A--D, B--E and B--F, so the degrees are $d=(3,3,1,1,1,1)$ and $P_{ij}=A_{ij}/d_i$:
+\[
+P=\begin{pmatrix}
+0&\tfrac13&\tfrac13&\tfrac13&0&0\\[1pt]
+\tfrac13&0&0&0&\tfrac13&\tfrac13\\
+1&0&0&0&0&0\\ 1&0&0&0&0&0\\ 0&1&0&0&0&0\\ 0&1&0&0&0&0
+\end{pmatrix},\qquad
+\pi=\tfrac{d}{10}=(0.3,\,0.3,\,0.1,\,0.1,\,0.1,\,0.1),\qquad \pi P=\pi .
+\]
+\emph{Why it never settles.} Every friendship joins $\{A,E,F\}$ to $\{B,C,D\}$, so the walker switches sides each step: from C, $x_1=(1,0,0,0,0,0)$, $x_2=(0,\tfrac13,\tfrac13,\tfrac13,0,0)$, $x_3=(0.78,0,0,0,0.11,0.11)$. In linear-algebra terms, the vector $f$ that is $+1$ on one side and $-1$ on the other satisfies $Pf=-f$, so $-1$ is an eigenvalue (the spectrum is $1,\tfrac23,0,0,-\tfrac23,-1$). The part of $x_0$ along that eigenvalue is multiplied by $(-1)^k$ and never decays. Perron--Frobenius gives a unique $\pi$ (the network is connected) but not convergence (the walk is periodic). Adding a single friendship C--D creates a triangle. The eigenvalue $-1$ disappears (the most negative eigenvalue becomes $-0.904$), and $x_k\to(0.25,0.25,\tfrac16,\tfrac16,\tfrac1{12},\tfrac1{12})=d/12$, as the formula predicts. The network in 2.3 has many triangles (most negative eigenvalue $-0.295$), so it settles without random exposure.
+
+\emph{Random exposure.} The matrix $G=\alpha P+\tfrac{1-\alpha}{6}J$ has only positive entries. Its eigenvalues are $1$ and $\alpha\lambda$ for each other eigenvalue $\lambda$ of $P$, so the error shrinks like $\alpha^k$. With $\alpha=0.85$, the $L^1$ error is $0.0003$ after 50 steps, and $\pi=(0.287,0.287,0.106,\ldots)$. \emph{Ergodic theorem.} A simulated walk of 200{,}000 steps spends $(0.299,0.300,0.100,0.100,0.101,0.100)$ of its time at each account. This matches $\pi$ although $x_k$ oscillates, because the time-average result needs only irreducibility. \emph{What it shows.} A view held by A and B ($p=\tfrac13$) gets apparent share $0.6=p\,r$ with $r=1.8$, and $0.574$ at $\alpha=0.85$. This replaces the prospectus's 90\% figure, which came from one-way links.
+
+\textbf{2.2 Proof of the stationary formula.} Let $P_{ij}=A_{ij}w_j/s_i$ with $s_i=\sum_k A_{ik}w_k$. \emph{Claim:} $\pi_i=w_is_i/\sum_k w_ks_k$. \emph{Proof.} Write $C=\sum_k w_ks_k$. Then $\pi_iP_{ij}=A_{ij}w_iw_j/C$, which is symmetric in $i,j$ because $A$ is symmetric, so $\pi_iP_{ij}=\pi_jP_{ji}$. Summing over $i$ gives $(\pi P)_j=\pi_j\sum_iP_{ji}=\pi_j$, because rows of $P$ sum to 1. Since $\pi\ge0$ and its entries sum to 1, it is a stationary distribution, and by irreducibility it is the only one. $\square$ With $w\equiv1$, $s_i=d_i$, so $\pi_i=d_i/\sum_kd_k$. Summing over a set $S$ of $pn$ holders gives $\sum_{i\in S}d_i/\sum_kd_k=p\cdot\bar d_S/\bar d=p\,r$.
+
+\textbf{2.3 Main comparison.} We used a simulated preferential-attachment network the size of the SNAP data (4{,}039 accounts, 88{,}374 friendships). The table gives the apparent share of a view held by the best-connected 20\% of accounts. For each setting, $p^*$ is the smallest fraction of best-connected accounts whose view passes 50\% apparent share.
+
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & $\beta=0$ & $\beta=0.5$ & $\beta=1$\\
+\midrule
+No random exposure ($\alpha=1$) & 44.6\% \;($p^*=25\%$) & 61.5\% \;($p^*=11\%$) & 77.9\% \;($p^*=3\%$)\\
+15\% random ($\alpha=0.85$) & 40.9\% \;($p^*=29\%$) & 55.3\% \;($p^*=15\%$) & 69.1\% \;($p^*=5\%$)\\
+50\% random ($\alpha=0.5$) & 32.4\% \;($p^*=38\%$) & 40.8\% \;($p^*=30\%$) & 48.8\% \;($p^*=22\%$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+A view held by a \emph{random} 20\% gets 20.0\% in every setting (mean of 50 draws; standard deviation 0.3 to 2.2 points, growing with $\beta$). On the local measure, 24.7\% of users see most of their friends holding the top-20\% view (1.4\% for the top 10\%, 71\% for the top 30\%). The approximation $p[\alpha r+(1-\alpha)]$ matches the exact value to 0.001 at $\beta=0$ (40.9\% vs.\ 40.9\%; 32.3\% vs.\ 32.4\%). One step explains why: $\pi(S)=(1-\alpha)p+\alpha\Pr(\text{a step from }\pi\text{ lands in }S)$, and a fast-mixing network (second eigenvalue $0.295$) keeps that second probability close to $p\,r$.
+
+\emph{What it shows and does not establish.} Network structure alone inflates views of well-connected accounts but not randomly held ones; a strong popularity boost lets 3\% of accounts fill half of what is seen, and random exposure raises that threshold. It does not show that people believe these views, that real feeds behave like $\beta$, or that opinions track connectedness, and the simulated network lacks SNAP's tight friend circles.
+
+\sect{3. Next steps}
+\begin{itemize}
+\item \textbf{Real data.} Repeat the comparison on SNAP Facebook, computing $\pi$ three ways (linear system, repeated multiplication, simulated walks) and checking that they agree, are non-negative and sum to 1.
+\item \textbf{Approximation.} Bound the error of $p[\alpha r+(1-\alpha)]$ in terms of the second eigenvalue. We expect it to grow on SNAP, whose friend circles slow mixing.
+\item \textbf{Intermediate opinions.} Add views that are only partly tied to connectedness, mixing the top-connected and random assignments, to see how $p^*$ moves between the two extremes.
+\item \textbf{Checks.} Each member re-derives the six-account results and proof by hand; the exact formula stays a test case for the code.
+\item \textbf{Unresolved.} Which exposure measure best stands in for perceived majority; no engagement data for $w_j$; slow simulated walks on SNAP.
+\end{itemize}
+
+\sect{4. How linear algebra and probability contribute}
+Probability gives the model: a Markov chain of conditional probabilities, $x_{k+1}=x_kP$ by total probability, and the ergodic theorem linking one long walk to $\pi$. Linear algebra gives the answers: $\pi$ is a left eigenvector for eigenvalue 1, the eigenvalue $-1$ explains oscillation, and $|\lambda_2|$ (or $\alpha$) sets the speed. Still developing: how the spectrum bounds the approximation error, which needs the eigenvectors of reversible, non-symmetric matrices.
+
+\sect{5. AI assistance}
+We used Claude (Anthropic) to rebuild the six-account example with mutual friendships, to rerun the code, and to draft this update. It suggested the bipartite explanation, the detailed-balance proof, the local-majority measure and the engagement-weight generalization. It also found that our prospectus's claim about random exposure and settling did not hold for the large network. We assessed its contributions by checking that the code's results agree with the exact formulas (residual $\|\pi P-\pi\|_1<10^{-15}$), that every $\pi$ is non-negative and sums to 1, and that the six-account eigenvalues match the bipartite argument. We treat the results as preliminary until each of us has re-derived the six-account example and the proof by hand and the analysis has been repeated on the SNAP data.
+
+\vspace{4pt}{\small\textbf{References.} [1] S.~Brin and L.~Page, Computer Networks and ISDN Systems 30 (1998). [2] J.~McAuley and J.~Leskovec, ``Learning to Discover Social Circles in Ego Networks,'' NIPS 2012; data: \mbox{snap.stanford.edu}/\allowbreak data/\allowbreak ego-Facebook.html. [3] D.~Levin and Y.~Peres, \emph{Markov Chains and Mixing Times}, 2nd ed., AMS, 2017 (periodicity, reversibility, ergodic theorem). [4] K.~Lerman, X.~Yan and X.-Z.~Wu, ``The `Majority Illusion' in Social Networks,'' PLoS ONE 11(2), 2016.}
+\end{document}
