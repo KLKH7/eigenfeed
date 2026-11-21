@@ -1,0 +1,11 @@
+#!/bin/bash
+# Reproduce every result. Run from the repository root:  bash scripts/run_all.sh
+set -e
+python -m scripts.download_snap
+python -m scripts.task2_check_snap
+python -m scripts.task3_three_ways
+python -m scripts.task4_main_comparison
+python -m scripts.task5_partial_views
+python -m scripts.task6_approximation
+python -m scripts.task7_convergence
+pytest
