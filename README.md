@@ -37,16 +37,17 @@ second eigenvalue is 0.295 against SNAP's 0.9992.
 
 **3. Test.** Rewire SNAP so every account keeps its number of friends but the circles
 dissolve. The eigenvalues near 1 disappear, and the same view climbs from 35% to the
-52% the shortcut predicts (α = 0.85). So it is the friend circles, not the degrees.
+52% the shortcut predicts (α = 0.85), to within 0.1 points in each of 10 random
+rewirings. So it is the friend circles, not the degrees.
 
 ![rewiring](results/figures/rewiring.png)
 
-| | Real SNAP | Rewired, same degrees | Simulated |
+| | Real SNAP | Rewired, same degrees (mean of 10) | Simulated |
 |---|---|---|---|
-| Second-largest eigenvalue | 0.9992 | 0.376 | 0.295 |
+| Second-largest eigenvalue | 0.9992 | 0.44 | 0.295 |
 | Top-20% apparent share, α = 0.85 | 34.6% | 51.8% | 40.9% |
 | Shortcut's error | 17 points | under 0.1 | under 0.1 |
-| Users who see a majority among friends | 26% | 78% | 25% |
+| Users who see a majority among friends | 26% | 77% | 25% |
 
 Full numbers, supporting checks and caveats: [results/SUMMARY.md](results/SUMMARY.md).
 How this sits next to recent research: [RELATED_WORK.md](RELATED_WORK.md).

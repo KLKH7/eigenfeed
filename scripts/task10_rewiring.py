@@ -11,6 +11,9 @@ a-d and c-b. Every account keeps exactly its number of friends, so
 
 and the only thing that changes is who is connected to whom. Swapping more and
 more edges dissolves the friend circles step by step.
+
+Rewiring is random, so every amount of rewiring is repeated for several seeds
+and we report the mean and standard deviation.
 """
 
 import matplotlib
@@ -29,21 +32,21 @@ SWAP_FRACTIONS = [0.0, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0]
 ALPHAS = [0.95, 0.85, 0.5]
 BETA = 0.0
 VIEW_FRACTION = 0.2
-SEED = 7
+SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 
-def rewired_snap(swap_fraction):
+def rewired_snap(swap_fraction, seed):
     """SNAP after swap_fraction * (number of edges) degree-preserving swaps."""
     graph = networks.snap_graph()
     n_swaps = int(swap_fraction * graph.number_of_edges())
     if n_swaps > 0:
-        nx.double_edge_swap(graph, nswap=n_swaps, max_tries=100 * n_swaps, seed=SEED)
-    assert nx.is_connected(graph), "rewiring disconnected the network; change SEED"
+        nx.double_edge_swap(graph, nswap=n_swaps, max_tries=100 * n_swaps, seed=seed)
+    assert nx.is_connected(graph), f"seed {seed} disconnected the network; remove it from SEEDS"
     return graph
 
 
-def measure(swap_fraction):
-    graph = rewired_snap(swap_fraction)
+def measure(swap_fraction, seed):
+    graph = rewired_snap(swap_fraction, seed)
     A, deg = networks.adjacency_and_degrees(graph, nodelist=sorted(graph.nodes()))
     n = deg.size
     order = measures.connectedness_order(deg)
@@ -51,6 +54,7 @@ def measure(swap_fraction):
     p = holders.size / n
     r = measures.degree_ratio(deg, holders)
     lambda_2, lambda_min = model.extreme_feed_eigenvalues(A, deg, BETA)
+    clustering = nx.average_clustering(graph)
 
     rows = []
     for alpha in ALPHAS:
@@ -59,8 +63,9 @@ def measure(swap_fraction):
         approx = measures.approximate_share(p, r, alpha)
         rows.append({
             "swap_fraction": swap_fraction,
+            "seed": seed,
             "alpha": alpha,
-            "average_clustering": nx.average_clustering(graph),
+            "average_clustering": clustering,
             "second_eigenvalue_modulus": model.second_eigenvalue_modulus(lambda_2, lambda_min),
             "r": r,
             "exact_share": exact,
@@ -72,16 +77,37 @@ def measure(swap_fraction):
     return rows
 
 
-def make_figure(table):
+def summarise(table):
+    """Mean and standard deviation over seeds, one row per (swap_fraction, alpha)."""
+    columns = ["average_clustering", "second_eigenvalue_modulus", "exact_share",
+               "approx_share", "error", "p_star", "local_majority_share"]
+    grouped = table.groupby(["swap_fraction", "alpha"])[columns]
+    mean = grouped.mean().add_suffix("_mean")
+    sd = grouped.std(ddof=0).add_suffix("_sd")
+    counts = grouped.size().rename("n_seeds")
+    return pd.concat([counts, mean, sd], axis=1).reset_index()
+
+
+def log_x(swap_fractions):
+    """Put the original network (0 swaps) at 0.001 so it fits on a log axis."""
+    return swap_fractions.replace(0.0, 0.001)
+
+
+def make_figure(summary):
+    """Lines are means over seeds; shaded bands are plus or minus one standard deviation."""
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), constrained_layout=True)
     colors = {0.95: "tab:purple", 0.85: "tab:blue", 0.5: "tab:green"}
-    one_alpha = table[table["alpha"] == 0.85]
+    one_alpha = summary[summary["alpha"] == 0.85]
 
     # Panel 1: the circles dissolve. Clustering and spectral gap against number of swaps.
     ax = axes[0]
-    x = one_alpha["swap_fraction"].replace(0.0, 0.001)      # so that 0 fits on a log axis
-    ax.semilogx(x, one_alpha["average_clustering"], "o-", label="average clustering")
-    ax.semilogx(x, 1 - one_alpha["second_eigenvalue_modulus"], "s-", label="spectral gap 1 - |lambda_2|")
+    x = log_x(one_alpha["swap_fraction"])
+    gap = 1 - one_alpha["second_eigenvalue_modulus_mean"]
+    for values, sd, marker, label in [
+            (one_alpha["average_clustering_mean"], one_alpha["average_clustering_sd"], "o-", "average clustering"),
+            (gap, one_alpha["second_eigenvalue_modulus_sd"], "s-", "spectral gap 1 - |lambda_2|")]:
+        line, = ax.semilogx(x, values, marker, label=label)
+        ax.fill_between(x, values - sd, values + sd, color=line.get_color(), alpha=0.25)
     ax.set_xlabel("swaps per friendship (leftmost point = original SNAP)")
     ax.set_title("Rewiring dissolves the friend circles")
     ax.legend(frameon=False)
@@ -90,10 +116,12 @@ def make_figure(table):
     # Panel 2: apparent share rises to the approximation as the network mixes faster.
     ax = axes[1]
     for alpha in ALPHAS:
-        part = table[table["alpha"] == alpha]
-        x = part["swap_fraction"].replace(0.0, 0.001)
-        ax.semilogx(x, part["exact_share"], "o-", color=colors[alpha], label=f"exact, alpha = {alpha}")
-        ax.axhline(part["approx_share"].iloc[0], color=colors[alpha], linestyle=":", linewidth=1)
+        part = summary[summary["alpha"] == alpha]
+        x = log_x(part["swap_fraction"])
+        mean, sd = part["exact_share_mean"], part["exact_share_sd"]
+        ax.semilogx(x, mean, "o-", color=colors[alpha], label=f"exact, alpha = {alpha}")
+        ax.fill_between(x, mean - sd, mean + sd, color=colors[alpha], alpha=0.25)
+        ax.axhline(part["approx_share_mean"].iloc[0], color=colors[alpha], linestyle=":", linewidth=1)
     ax.set_xlabel("swaps per friendship")
     ax.set_ylabel("apparent share of the top-20% view")
     ax.set_title("Same degrees, different share (dotted = approximation)")
@@ -101,18 +129,19 @@ def make_figure(table):
     ax.legend(frameon=False, fontsize=8)
     ax.grid(alpha=0.3)
 
-    # Panel 3: the curve task 6 could not draw. Error against spectral gap.
+    # Panel 3: error against spectral gap, one small dot per seed and a line through the means.
     ax = axes[2]
     for alpha in ALPHAS:
-        part = table[table["alpha"] == alpha]
-        ax.loglog(1 - part["second_eigenvalue_modulus"], part["error"].abs(), "o-",
+        part = summary[summary["alpha"] == alpha]
+        ax.loglog(1 - part["second_eigenvalue_modulus_mean"], part["error_mean"].abs(), "o-",
                   color=colors[alpha], label=f"alpha = {alpha}")
     ax.set_xlabel("spectral gap 1 - |lambda_2|")
-    ax.set_ylabel("|approximation - exact|")
+    ax.set_ylabel("|approximation - exact|  (mean over seeds)")
     ax.set_title("Approximation error against mixing speed")
     ax.legend(frameon=False)
     ax.grid(alpha=0.3)
 
+    fig.suptitle(f"Degree-preserving rewiring of SNAP: mean ± 1 sd over {len(SEEDS)} seeds")
     fig.savefig(FIGURES / "rewiring.png", dpi=200)
     plt.close(fig)
 
@@ -120,12 +149,21 @@ def make_figure(table):
 def main():
     rows = []
     for swap_fraction in SWAP_FRACTIONS:
-        rows.extend(measure(swap_fraction))
+        # With 0 swaps every seed gives the original network, so one run is enough.
+        seeds = SEEDS[:1] if swap_fraction == 0 else SEEDS
+        for seed in seeds:
+            rows.extend(measure(swap_fraction, seed))
+        print(f"done: {swap_fraction} swaps per friendship", flush=True)
     table = pd.DataFrame(rows)
+    summary = summarise(table)
     table.to_csv(RESULTS / "rewiring.csv", index=False)
-    make_figure(table)
-    pd.set_option("display.width", 220)
-    print(table[table["alpha"] == 0.85].round(4).to_string(index=False))
+    summary.to_csv(RESULTS / "rewiring_summary.csv", index=False)
+    make_figure(summary)
+    pd.set_option("display.width", 250)
+    shown = ["swap_fraction", "n_seeds", "average_clustering_mean", "second_eigenvalue_modulus_mean",
+             "second_eigenvalue_modulus_sd", "exact_share_mean", "exact_share_sd", "error_mean",
+             "p_star_mean", "p_star_sd", "local_majority_share_mean", "local_majority_share_sd"]
+    print(summary[summary["alpha"] == 0.85][shown].round(4).to_string(index=False))
 
 
 if __name__ == "__main__":

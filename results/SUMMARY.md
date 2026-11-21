@@ -125,21 +125,33 @@ SNAP with degree-preserving edge swaps (replace friendships a–b, c–d by a–
 Every account keeps its number of friends, so the top-20% set, r and the naive
 prediction (51.8% at α = 0.85) cannot change.
 
-| swaps per friendship | clustering | \|λ₂\| | top-20% share (α = 0.85) | p* | local friend-majority |
-|---|---|---|---|---|---|
-| 0 (real SNAP) | 0.606 | 0.9992 | 34.6% | 31.3% | 26.5% |
-| 0.03 | 0.502 | 0.942 | 39.5% | 27.6% | 27.2% |
-| 0.1 | 0.339 | 0.842 | 44.6% | 23.8% | 28.8% |
-| 0.3 | 0.130 | 0.628 | 49.0% | 20.7% | 35.6% |
-| 1 | 0.064 | 0.506 | 51.4% | 19.1% | 67.1% |
-| 3 | 0.067 | 0.376 | 51.8% | 18.8% | 77.7% |
+Mean ± standard deviation over 10 random rewirings (seeds 1–10), α = 0.85:
 
-- **Confirmed.** With identical degrees, the share climbs from 34.6% to the predicted
-  51.8% as |λ₂| falls from 0.9992 to 0.376, and the prediction error falls from 17
-  points to under 0.1 (`figures/rewiring.png`).
+| swaps per friendship | clustering | \|λ₂\| | top-20% share | p* | local friend-majority |
+|---|---|---|---|---|---|
+| 0 (real SNAP) | 0.606 | 0.9992 | 34.64% | 31.3% | 26.5% |
+| 0.003 | 0.595 | 0.994 ± 0.001 | 35.27% ± 0.04 | 30.8% | 26.5% ± 0.1 |
+| 0.01 | 0.570 | 0.982 ± 0.003 | 36.60% ± 0.07 | 29.9% | 26.7% ± 0.1 |
+| 0.03 | 0.504 | 0.945 ± 0.003 | 39.45% ± 0.07 | 27.6% | 27.1% ± 0.2 |
+| 0.1 | 0.337 | 0.843 ± 0.018 | 44.63% ± 0.06 | 23.8% | 28.8% ± 0.2 |
+| 0.3 | 0.131 | 0.661 ± 0.033 | 49.07% ± 0.05 | 20.6% | 36.3% ± 0.6 |
+| 1 | 0.063 | 0.509 ± 0.034 | 51.43% ± 0.03 | 19.1% | 68.1% ± 0.7 |
+| 3 | 0.064 | 0.438 ± 0.047 | 51.83% ± 0.04 | 18.8% | 77.4% ± 0.8 |
+
+(p* varies by at most 0.06 points across seeds. Per-seed rows: `rewiring.csv`;
+means and sds for all three α: `rewiring_summary.csv`.)
+
+- **Confirmed, and not a fluke of one rewiring.** With identical degrees, the share
+  climbs from 34.6% to the predicted 51.8% as |λ₂| falls from 0.9992 to about 0.44,
+  and the prediction error falls from 17 points to under 0.1 (`figures/rewiring.png`).
+  Across the 10 seeds the share varies by less than 0.1 points at every level, against
+  a 17-point effect.
+- **|λ₂| itself is noisier than the share** (0.44 ± 0.05 when fully rewired). The share
+  depends on the whole spectrum, not only on the single largest eigenvalue, so it is
+  the more stable quantity.
 - **Real community structure protects against the illusion.** The best-connected 20%
   get 35% of exposure in real SNAP and 52% in the rewired network; the share of users
-  who see a majority among their friends goes from 26% to 78%.
+  who see a majority among their friends goes from 26% to 77%.
 - **This is also why the simulated network misled us.** It has the degrees of a social
   network but none of the circles, so it behaves like the last row of the table.
 
@@ -149,9 +161,9 @@ prediction (51.8% at α = 0.85) cannot change.
   exposure deflates them, and community structure decides how strongly.
 - It does not show that people believe what they see, that real feeds follow `d^β`,
   or that opinions track connectedness.
-- Evidence is thin in three places: one real network (a 2012 Facebook sample built
-  from ten ego networks), one rewiring seed per row, and a proof of the formula that
-  the group still has to check by hand.
+- Evidence is thin in two places: one real network (a 2012 Facebook sample built
+  from ten ego networks), and a proof of the formula that the group still has to
+  check by hand. The rewiring result is stable across 10 seeds.
 - We did not find the formula or the rewiring experiment stated for this model in
   the literature, but the search was short ([RELATED_WORK.md](../RELATED_WORK.md)).
 
