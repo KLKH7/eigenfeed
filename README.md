@@ -74,6 +74,15 @@ the error within 1 point with 25 eigenvalues on Facebook but needs over 200 on L
 Following the first 20 feed steps exactly does it on both networks with no
 eigenvalues at all. The eigenvalues explain the gap; they are not the way to compute it.
 
+**7. And with a biased feed?** Everything above was for a neutral feed. With the feed
+favouring popular accounts the gap is larger (24 points on Facebook at β = 0.5, against
+17), the formula stays exact, the same eigenvalues carry it, and communities account
+for even more of it (94% on Facebook, 54% on LastFM).
+
+The formula and its error bound are proved in
+[reports/spectral-formula/spectral_formula_proof.tex](reports/spectral-formula/spectral_formula_proof.tex);
+every numbered equation there is checked numerically by `tests/test_proof_identities.py`.
+
 Full numbers, supporting checks and caveats: [results/SUMMARY.md](results/SUMMARY.md).
 How this sits next to recent research: [RELATED_WORK.md](RELATED_WORK.md).
 
@@ -140,6 +149,7 @@ The three layers of the argument:
 | `python -m scripts.task11_second_network` | all three, on a second real network | `second_network_*.csv`, figure |
 | `python -m scripts.task12_which_structure` | communities or finer structure? | `which_structure*.csv`, figure |
 | `python -m scripts.task13_corrected_shortcut` | can the shortcut be repaired? | `corrected_shortcut*.csv`, figure |
+| `python -m scripts.task14_feed_bias` | does it hold for a biased feed? | `feed_bias_*.csv`, figure |
 
 Supporting checks:
 
@@ -151,7 +161,7 @@ Supporting checks:
 | `python -m scripts.task5_partial_views` | what if views are only partly tied to connectedness? | `partial_views.csv`, figure |
 | `python -m scripts.task7_convergence` | how fast does power iteration converge? | `convergence.csv`, `convergence_summary.csv`, figure |
 | `python scripts/update_analysis.py` | original analysis from the project update | printed |
-| `pytest` | 85 checks, including a six-account example solvable by hand | |
+| `pytest` | 126 checks, including a six-account example solvable by hand | |
 
 All random seeds are fixed, so reruns give the same numbers. The simulated network
 is Barabási–Albert with `n = 4039`, `m = 22`, `seed = 1`.
@@ -194,7 +204,7 @@ src/        model code, one short function per quantity
 scripts/    one script per experiment
 tests/      pytest checks
 results/    CSV tables, figures/ and SUMMARY.md
-reports/    the written project update (LaTeX + PDF)
+reports/    the written project update (LaTeX + PDF) and the proof of the formula (LaTeX)
 ```
 
 ## Limits

@@ -10,7 +10,8 @@ project update (n = 4039, m = 22, seed = 1), used only as a contrast.
 
 The answer has three layers, then a replication on a second real network and a
 follow-up that separates two kinds of structure, and a test of whether the explanation
-can be turned into a better prediction.
+can be turned into a better prediction, and a check that all of it survives a biased feed.
+The formula is proved in `reports/spectral-formula/spectral_formula_proof.tex`.
 
 | | Layer | Script | Result |
 |---|---|---|---|
@@ -20,6 +21,7 @@ can be turned into a better prediction.
 | 4 | Replication | `task11_second_network` | On a second real network (LastFM) all three layers hold in direction; the effect is a third the size and is spread over many eigenvalues, not a handful. |
 | 5 | Which structure | `task12_which_structure` | Keep the communities and randomise everything inside them: 86% of the gap survives on SNAP Facebook, 46% on LastFM. Large communities are the main cause on Facebook; on LastFM finer structure matters as much. |
 | 6 | Corrected shortcut | `task13_corrected_shortcut` | Treating the largest eigenvalues exactly gets within 1 point with 25 eigenvalues on SNAP Facebook but needs 221 on LastFM. Following the first 20 feed steps exactly does better on both, with no eigenvalues. |
+| 7 | Feed bias | `task14_feed_bias` | The explanation holds for a biased feed. The gap is larger (24 points on SNAP Facebook at β = 0.5, against 17 at β = 0), the same eigenvalues carry it, and communities account for even more of it. |
 
 ---
 
@@ -347,6 +349,74 @@ shares agree to 13 decimals on all three networks.
 
 Figure: `figures/corrected_shortcut.png`. Tables: `corrected_shortcut*.csv`.
 
+## 7. Does the explanation survive a biased feed (β > 0)?
+
+Sections 2 to 6 used a neutral feed (β = 0). The main comparison varies β as well, so
+we repeated the explanation with the feed showing friend j with weight d_j^β.
+
+One thing is different for β > 0. The α = 1 share is the sum of π₁_i ∝ w_i s_i over the
+holders, and s_i depends on the degrees of i's friends. So rewiring that keeps every
+degree keeps the top-20% set but can move the shortcut itself. We report the α = 1
+share alongside the gap.
+
+**The formula is exact for every β.** The spectral formula and the linear solve agree
+to 13 decimals on all three networks for all five β and three α (`feed_bias_gap.csv`).
+
+**The gap is larger with a biased feed.** Shortcut − exact, percentage points:
+
+| β | SNAP, α = 0.95 | SNAP, α = 0.85 | LastFM, α = 0.95 | LastFM, α = 0.85 | Simulated, α = 0.85 |
+|---|---|---|---|---|---|
+| 0 | 16.4 | 17.1 | 3.3 | 5.4 | −0.04 |
+| 0.25 | 21.4 | 22.1 | 4.3 | 7.2 | −0.01 |
+| 0.5 | 23.2 | 23.9 | 4.5 | 7.8 | 0.03 |
+| 0.75 | 22.5 | 23.2 | 4.4 | 7.7 | 0.08 |
+| 1 | 20.1 | 20.9 | 3.9 | 7.2 | 0.13 |
+
+It peaks near β = 0.5 on both real networks and stays negligible on the simulated one.
+A biased feed raises the α = 1 share (57% → 90% on SNAP), so random exposure has more
+to take away; at β = 1 the share is close to its ceiling and the gap shrinks a little.
+
+**The same eigenvalues carry it.** The second eigenvalue hardly moves with β (SNAP
+0.9992 → 0.9980, LastFM 0.9905 → 0.9865). On SNAP the eigenvalues above 0.99 contribute
+11 to 16 of the points at every β; on LastFM that range contributes nothing at any β
+and the error again comes from the bulk between 0.5 and 0.99 (`feed_bias_bands.csv`).
+
+**Rewiring, α = 0.85, mean over 10 seeds** (standard deviations at most 0.2 points):
+
+| | β | α = 1 share | exact share | gap |
+|---|---|---|---|---|
+| SNAP, real | 0 | 57.4% | 34.6% | 17.1 |
+| SNAP, rewired inside communities | 0 | 57.4% | 37.1% | 14.7 |
+| SNAP, rewired everywhere | 0 | 57.4% | 51.8% | 0.0 |
+| SNAP, real | 0.5 | 79.4% | 46.6% | 23.9 |
+| SNAP, rewired inside communities | 0.5 | 78.3% | 47.1% | 22.5 |
+| SNAP, rewired everywhere | 0.5 | 72.9% | 64.9% | 0.0 |
+| SNAP, real | 1 | 90.0% | 58.6% | 20.9 |
+| SNAP, rewired inside communities | 1 | 89.2% | 58.3% | 20.5 |
+| SNAP, rewired everywhere | 1 | 83.9% | 74.3% | 0.0 |
+| LastFM, real | 0 | 62.4% | 50.7% | 5.4 |
+| LastFM, rewired inside communities | 0 | 62.4% | 53.6% | 2.5 |
+| LastFM, rewired everywhere | 0 | 62.4% | 55.2% | 0.8 |
+| LastFM, real | 0.5 | 83.0% | 65.7% | 7.8 |
+| LastFM, rewired inside communities | 0.5 | 81.0% | 67.6% | 4.2 |
+| LastFM, rewired everywhere | 0.5 | 80.8% | 70.3% | 1.4 |
+| LastFM, real | 1 | 93.3% | 75.1% | 7.2 |
+| LastFM, rewired inside communities | 1 | 91.7% | 76.7% | 4.2 |
+| LastFM, rewired everywhere | 1 | 91.9% | 79.4% | 1.7 |
+
+- **Full rewiring still closes the gap on SNAP** (to under 0.1 points at every β) and
+  most of it on LastFM, where the residual grows from 0.8 to 1.7 points with β.
+- **Communities account for even more of it under a biased feed.** Share of the gap
+  that survives rewiring inside communities: SNAP 86% (β = 0), 94% (β = 0.5), 98%
+  (β = 1); LastFM 46%, 54%, 59%.
+- **Two effects of real structure pull in opposite directions when the feed is biased.**
+  On SNAP at β = 0.5, full rewiring lowers the α = 1 share (79.4% → 72.9%): this would
+  happen if well-connected accounts tend to be friends with each other in the real
+  network, which a biased feed rewards (we did not test that reading). Yet the exact share at α = 0.85 *rises* (46.6% → 64.9%), because the
+  communities are gone. With any random exposure the second effect is much the larger.
+
+Figure: `figures/feed_bias.png`. Tables: `feed_bias_*.csv`.
+
 ## What this does and does not establish
 
 - It shows that, in this model, feed bias inflates well-connected views, random
@@ -361,7 +431,9 @@ Figure: `figures/corrected_shortcut.png`. Tables: `corrected_shortcut*.csv`.
   communities and finer structure on LastFM (section 5); that split depends on one
   community detection run.
 - Evidence is still thin: two networks is not many, both are samples chosen by SNAP,
-  and the proof of the formula still has to be checked by hand by the group. The
+  and the proof of the formula (now written out in `reports/spectral-formula/`, with
+  every numbered equation checked numerically) still has to be read line by line by the
+  group. The
   rewiring results are stable across 10 seeds on both networks.
 - We did not find the formula or the rewiring experiment stated for this model in
   the literature, but the search was short ([RELATED_WORK.md](../RELATED_WORK.md)).

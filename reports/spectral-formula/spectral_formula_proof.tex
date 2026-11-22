@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\oneH}{\mathbf{1}_H}
+
+\begin{document}
+{\Large\bfseries The eigenvalue formula for the apparent share: statement and proof}\\[2pt]
+Group 12, MATH UN2015. Written so that every step can be checked by hand.
+Each numbered equation is also checked numerically in \texttt{tests/test\_proof\_identities.py}.
+
+\section*{1. Setting}
+There are $n \ge 2$ accounts. $A$ is the $n \times n$ adjacency matrix of the friendship
+network: $A_{ij} = A_{ji} \in \{0,1\}$, $A_{ii} = 0$, and the network is connected.
+Each account has a weight $w_i > 0$ (in the project $w_i = d_i^{\beta}$, where $d_i$ is the degree),
+and $s_i = \sum_k A_{ik} w_k > 0$ is the total weight of the friends of $i$. The feed matrix and the
+exposure matrix are
+\[
+  P_{ij} = \frac{A_{ij}\, w_j}{s_i}, \qquad
+  G = \alpha P + \frac{1-\alpha}{n}\, \one \one^{T}, \qquad 0 < \alpha < 1,
+\]
+where $\one$ is the column vector of ones. Distributions are row vectors. $u = \frac1n \one^{T}$ is
+the uniform distribution and $\pi$ is the stationary distribution of $G$, so $\pi G = \pi$ and
+$\pi \one = 1$. A view is held by a set $H$ of accounts; $\oneH$ is the column vector with
+entries $1$ on $H$ and $0$ elsewhere, and $p = |H|/n$. For a row vector $x$ we write
+$x(H) = x\,\oneH = \sum_{i \in H} x_i$. The \emph{apparent share} of the view is $\pi(H)$.
+
+\section*{2. Three lemmas}
+
+\begin{lemma}[stationary distribution of the feed alone]\label{lem:pi1}
+Let $Z = \sum_i w_i s_i$ and $\pi^{(1)}_i = w_i s_i / Z$. Then $\pi^{(1)} P = \pi^{(1)}$.
+\end{lemma}
+\begin{proof}
+$\pi^{(1)}_i P_{ij} = \dfrac{w_i s_i}{Z} \cdot \dfrac{A_{ij} w_j}{s_i} = \dfrac{A_{ij}\, w_i w_j}{Z}$,
+which is unchanged when $i$ and $j$ are exchanged because $A_{ij} = A_{ji}$. So
+$\pi^{(1)}_i P_{ij} = \pi^{(1)}_j P_{ji}$. Summing over $i$ and using that row $j$ of $P$ sums to $1$:
+$\sum_i \pi^{(1)}_i P_{ij} = \pi^{(1)}_j \sum_i P_{ji} = \pi^{(1)}_j$.
+\end{proof}
+
+\begin{lemma}[$P$ is similar to a symmetric matrix]\label{lem:sym}
+Let $C = \operatorname{diag}\bigl(\sqrt{\pi^{(1)}_i}\bigr)$ and $S = C P C^{-1}$. Then $S$ is symmetric.
+Consequently there are real numbers $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$ and orthonormal
+column vectors $v_1, \dots, v_n$ with
+\begin{equation}\label{eq:spectral}
+  S = \sum_{j=1}^{n} \lambda_j\, v_j v_j^{T}, \qquad
+  P^{k} = C^{-1} S^{k} C = C^{-1} \Bigl( \sum_{j=1}^{n} \lambda_j^{k}\, v_j v_j^{T} \Bigr) C
+  \quad (k = 0, 1, 2, \dots).
+\end{equation}
+Moreover $\lambda_1 = 1$ with $v_1 = C\one$, and $-1 \le \lambda_j < 1$ for $j \ge 2$.
+\end{lemma}
+\begin{proof}
+$S_{ij} = \sqrt{\pi^{(1)}_i}\, P_{ij} / \sqrt{\pi^{(1)}_j}
+        = \dfrac{A_{ij} w_j}{s_i} \sqrt{\dfrac{w_i s_i}{w_j s_j}}
+        = \dfrac{A_{ij} \sqrt{w_i w_j}}{\sqrt{s_i s_j}}$, which is symmetric in $i,j$.
+The spectral theorem for real symmetric matrices gives the $\lambda_j$ and $v_j$, and
+$S^k = \sum_j \lambda_j^k v_j v_j^T$ because the $v_j$ are orthonormal. Since $P = C^{-1} S C$,
+$P^k = C^{-1} S^k C$.
+
+$S (C \one) = C P \one = C \one$ because the rows of $P$ sum to $1$, and
+$\|C\one\|^2 = \sum_i \pi^{(1)}_i = 1$, so $C\one$ is a unit eigenvector with eigenvalue $1$.
+$P$ and $S$ have the same eigenvalues. If $P x = \lambda x$ and $|x_i|$ is largest at $i = m$, then
+$|\lambda|\,|x_m| = |\sum_j P_{mj} x_j| \le \sum_j P_{mj} |x_j| \le |x_m|$, so $|\lambda| \le 1$.
+Finally, because the network is connected, $P$ is irreducible, and by the Perron--Frobenius theorem
+the eigenvalue $1$ is simple. Hence $\lambda_2 < 1$.
+\end{proof}
+
+\begin{lemma}[$\pi$ as a sum over the number of feed steps]\label{lem:series}
+\begin{equation}\label{eq:series}
+  \pi = (1-\alpha) \sum_{k=0}^{\infty} \alpha^{k}\, u P^{k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+$\pi G = \alpha\, \pi P + \frac{1-\alpha}{n} (\pi \one) \one^{T} = \alpha\, \pi P + (1-\alpha)\, u$,
+using $\pi \one = 1$. So $\pi G = \pi$ is the same as $\pi (I - \alpha P) = (1-\alpha) u$. All eigenvalues
+of $\alpha P$ have modulus at most $\alpha < 1$, so $I - \alpha P$ is invertible with
+$(I - \alpha P)^{-1} = \sum_{k \ge 0} \alpha^k P^k$, and $\pi = (1-\alpha)\, u\, (I-\alpha P)^{-1}$.
+\end{proof}
+In words: $u P^k$ is the distribution of a walker $k$ feed steps after a random jump, and
+$(1-\alpha)\alpha^k$ is the probability that the last random jump was exactly $k$ steps ago.
+
+\section*{3. The formula}
+
+For $j = 1, \dots, n$ define the \emph{weight of the view on eigenvalue $\lambda_j$}:
+\begin{equation}\label{eq:weights}
+  a_j = \bigl( u\, C^{-1} v_j \bigr) \bigl( v_j^{T} C\, \oneH \bigr).
+\end{equation}
+
+\begin{theorem}\label{thm:formula}
+With the notation above:
+\begin{align}
+  (u P^{k})(H) &= \sum_{j=1}^{n} a_j\, \lambda_j^{k} \qquad (k = 0, 1, 2, \dots), \label{eq:kstep}\\
+  a_1 &= \pi^{(1)}(H), \qquad \sum_{j=1}^{n} a_j = p, \label{eq:a1}\\
+  \pi(H) &= \sum_{j=1}^{n} a_j\, \frac{1-\alpha}{1-\alpha \lambda_j}. \label{eq:exact}
+\end{align}
+Write $r = \pi^{(1)}(H)/p$ (for $w_i = 1$ this is the mean degree of the holders divided by the
+overall mean degree). The shortcut $p\,[\alpha r + (1-\alpha)]$ then satisfies
+\begin{equation}\label{eq:error}
+  p\,[\alpha r + (1-\alpha)] - \pi(H)
+  = -\alpha (1-\alpha) \sum_{j=2}^{n} a_j\, \frac{\lambda_j}{1 - \alpha \lambda_j}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+\eqref{eq:kstep}: by \eqref{eq:spectral},
+$u P^k \oneH = u\, C^{-1} \bigl( \sum_j \lambda_j^k v_j v_j^T \bigr) C\, \oneH
+ = \sum_j \lambda_j^k\, (u C^{-1} v_j)(v_j^T C \oneH) = \sum_j \lambda_j^k a_j$.
+
+\eqref{eq:a1}: with $v_1 = C\one$, $u C^{-1} v_1 = u \one = 1$ and
+$v_1^T C \oneH = \one^T C^2 \oneH = \sum_{i \in H} \pi^{(1)}_i$, so $a_1 = \pi^{(1)}(H)$.
+Putting $k = 0$ in \eqref{eq:kstep} gives $\sum_j a_j = u \oneH = |H|/n = p$.
+
+\eqref{eq:exact}: apply \eqref{eq:series} to $\oneH$ and use \eqref{eq:kstep}:
+\[
+  \pi(H) = (1-\alpha) \sum_{k \ge 0} \alpha^k \sum_{j=1}^{n} a_j \lambda_j^k
+         = \sum_{j=1}^{n} a_j\, (1-\alpha) \sum_{k \ge 0} (\alpha \lambda_j)^k
+         = \sum_{j=1}^{n} a_j\, \frac{1-\alpha}{1 - \alpha \lambda_j}.
+\]
+The sum over $j$ is finite, so the order of summation may be exchanged, and each geometric series
+converges because $|\alpha \lambda_j| \le \alpha < 1$.
+
+\eqref{eq:error}: by \eqref{eq:a1}, $p r = a_1$ and $p = \sum_j a_j$, so
+$p\,[\alpha r + (1-\alpha)] = \alpha a_1 + (1-\alpha) \sum_{j} a_j = a_1 + (1-\alpha) \sum_{j \ge 2} a_j$.
+In \eqref{eq:exact} the $j = 1$ term is $a_1$ because $\lambda_1 = 1$. Subtracting,
+\[
+  p\,[\alpha r + (1-\alpha)] - \pi(H)
+  = (1-\alpha) \sum_{j \ge 2} a_j \Bigl( 1 - \frac{1}{1 - \alpha \lambda_j} \Bigr)
+  = (1-\alpha) \sum_{j \ge 2} a_j\, \frac{-\alpha \lambda_j}{1 - \alpha \lambda_j}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The shortcut is what \eqref{eq:exact} becomes if every $\lambda_j$ with $j \ge 2$ is replaced by $0$.
+An eigenvalue near $0$ costs almost nothing; an eigenvalue near $1$ has
+$\lambda_j/(1-\alpha\lambda_j)$ close to $1/(1-\alpha)$, so it contributes about $-\alpha\, a_j$.
+If an eigenvalue is repeated, the individual $a_j$ depend on which orthonormal eigenvectors are
+chosen, but their sum over the repeated eigenvalue does not, and only that sum enters the formulas.
+\end{remark}
+
+\section*{4. A bound on the error}
+
+\begin{theorem}\label{thm:bound}
+Let $\rho = \max_{j \ge 2} |\lambda_j|$ and
+$\chi^2 = \dfrac{1}{n^2} \sum_{i=1}^{n} \dfrac{1}{\pi^{(1)}_i} - 1$. Then
+\begin{equation}\label{eq:bound}
+  \bigl|\, p\,[\alpha r + (1-\alpha)] - \pi(H) \,\bigr|
+  \;\le\; \alpha (1-\alpha)\, \frac{\rho}{1 - \alpha \rho}\,
+          \sqrt{\chi^2\; \pi^{(1)}(H) \bigl( 1 - \pi^{(1)}(H) \bigr)} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+\emph{Step 1.} The function $f(\lambda) = \lambda/(1-\alpha\lambda)$ has
+$f'(\lambda) = 1/(1-\alpha\lambda)^2 > 0$ on $[-1,1]$, so on $[-\rho, \rho]$ it lies between
+$f(-\rho) = -\rho/(1+\alpha\rho)$ and $f(\rho) = \rho/(1-\alpha\rho)$. Since
+$\rho/(1+\alpha\rho) \le \rho/(1-\alpha\rho)$, we get $|f(\lambda_j)| \le \rho/(1-\alpha\rho)$ for all
+$j \ge 2$. With \eqref{eq:error},
+$\bigl| p[\alpha r + (1-\alpha)] - \pi(H) \bigr| \le \alpha(1-\alpha) \dfrac{\rho}{1-\alpha\rho} \sum_{j\ge2} |a_j|$.
+
+\emph{Step 2.} Write $x_j = u C^{-1} v_j$ and $y_j = v_j^T C \oneH$, so $a_j = x_j y_j$. By the
+Cauchy--Schwarz inequality,
+$\sum_{j \ge 2} |a_j| \le \bigl( \sum_{j\ge2} x_j^2 \bigr)^{1/2} \bigl( \sum_{j\ge2} y_j^2 \bigr)^{1/2}$.
+
+\emph{Step 3.} The $v_j$ are an orthonormal basis, so for any column vector $z$,
+$\sum_{j=1}^{n} (v_j^T z)^2 = \|z\|^2$. With $z = C^{-1} u^T$:
+\begin{equation}\label{eq:parsevalx}
+  \sum_{j=1}^{n} x_j^2 = \sum_{i=1}^{n} \frac{1}{n^2\, \pi^{(1)}_i}, \qquad x_1 = 1,
+  \qquad\text{so}\qquad \sum_{j \ge 2} x_j^2 = \chi^2 .
+\end{equation}
+With $z = C \oneH$:
+\begin{equation}\label{eq:parsevaly}
+  \sum_{j=1}^{n} y_j^2 = \sum_{i \in H} \pi^{(1)}_i = \pi^{(1)}(H), \qquad y_1 = \pi^{(1)}(H),
+  \qquad\text{so}\qquad \sum_{j \ge 2} y_j^2 = \pi^{(1)}(H)\bigl(1 - \pi^{(1)}(H)\bigr).
+\end{equation}
+($x_1$ and $y_1$ were computed in the proof of \eqref{eq:a1}.) Combining the three steps gives \eqref{eq:bound}.
+\end{proof}
+
+\begin{remark}
+$\chi^2 = \sum_i (u_i - \pi^{(1)}_i)^2 / \pi^{(1)}_i$ is the chi-square distance from the uniform
+distribution to $\pi^{(1)}$; it is $0$ exactly when all $w_i s_i$ are equal. The bound shows the error
+goes to $0$ as $\rho \to 0$. It is not sharp: on the Facebook network at $\alpha = 0.85$ it gives
+$0.72$ against a true error of $0.17$.
+\end{remark}
+
+\section*{5. Two repairs of the shortcut}
+
+\begin{corollary}[follow $K$ feed steps exactly]\label{cor:kstep}
+For $K \ge 1$ let
+$T_K = (1-\alpha) \sum_{k=0}^{K-1} \alpha^k\, (u P^k)(H) + \alpha^K \pi^{(1)}(H)$.
+Then $T_1$ is the shortcut and
+\begin{equation}\label{eq:kerror}
+  T_K - \pi(H) = -(1-\alpha) \sum_{j=2}^{n} a_j\, \frac{(\alpha \lambda_j)^K}{1 - \alpha \lambda_j}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+By \eqref{eq:kstep} and the finite geometric sum,
+$(1-\alpha) \sum_{k<K} \alpha^k (uP^k)(H) = \sum_j a_j (1-\alpha) \dfrac{1 - (\alpha\lambda_j)^K}{1-\alpha\lambda_j}$.
+Subtracting \eqref{eq:exact} leaves $-\sum_j a_j (1-\alpha) \dfrac{(\alpha\lambda_j)^K}{1-\alpha\lambda_j}$.
+Its $j = 1$ term is $-a_1 \alpha^K$, which cancels the term $\alpha^K \pi^{(1)}(H) = \alpha^K a_1$ in $T_K$.
+For $K = 1$: $T_1 = (1-\alpha) p + \alpha\, p r$.
+\end{proof}
+
+\begin{corollary}[treat some eigenvalues exactly]\label{cor:corrected}
+Let $M \subseteq \{1, \dots, n\}$ contain $1$ and let
+$Q_M = \sum_{j \in M} a_j \dfrac{1-\alpha}{1-\alpha\lambda_j} + (1-\alpha) \bigl( p - \sum_{j \in M} a_j \bigr)$.
+Then $Q_{\{1\}}$ is the shortcut, $Q_{\{1,\dots,n\}} = \pi(H)$, and
+\begin{equation}\label{eq:correctederror}
+  Q_M - \pi(H) = -\alpha(1-\alpha) \sum_{j \notin M} a_j\, \frac{\lambda_j}{1-\alpha\lambda_j}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+By \eqref{eq:a1}, $p - \sum_{j \in M} a_j = \sum_{j \notin M} a_j$. Subtract \eqref{eq:exact} and
+simplify each term with $j \notin M$ exactly as in the proof of \eqref{eq:error}.
+\end{proof}
+
+\section*{6. Where each assumption is used}
+\begin{itemize}
+  \item \emph{$A$ symmetric} (friendship is mutual): Lemma~\ref{lem:pi1} and the symmetry of $S$ in
+        Lemma~\ref{lem:sym}. Without it the eigenvalues of $P$ need not be real and nothing here applies.
+  \item \emph{$w_i > 0$ and connected} (so every $s_i > 0$): $P$ and $C^{-1}$ are defined.
+  \item \emph{Connected}: only to get $\lambda_2 < 1$, i.e.\ that $\pi^{(1)}$ is the only stationary
+        distribution of $P$. Equations \eqref{eq:kstep}--\eqref{eq:error} do not use it.
+  \item \emph{$\alpha < 1$}: the series in Lemma~\ref{lem:series} and in \eqref{eq:exact}. The network may be
+        bipartite ($\lambda_n = -1$); the formulas still hold.
+  \item Nothing is assumed about $H$: the results hold for any set of accounts.
+\end{itemize}
+
+\end{document}
