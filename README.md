@@ -1,4 +1,4 @@
-# stationary-illusion
+# eigenfeed
 
 **How a view held by 5% of accounts can fill half of what everyone sees.**
 
