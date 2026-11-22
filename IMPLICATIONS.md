@@ -82,8 +82,8 @@ rewiring inside communities cannot change.
 which forces 1 − λ₂ ≤ 0.0035 (actual: 0.0008). With every account keeping its number
 of friends, dissolving the communities raises the top-20% share from 35% to 52% and
 the share of users who see that view as a majority among their own friends from 26%
-to 77%. Keeping the communities but randomising their insides preserves 86% of the gap
-on Facebook and 46% on LastFM.
+to 77%. Keeping the communities but randomising their insides preserves 72% to 86% of
+the gap on Facebook and 44% to 47% on LastFM, depending on how communities are found.
 
 **Reading.** Tight communities are usually discussed as a problem (echo chambers,
 "filter bubbles", Pariser 2011). In this model they are also what stops a few hubs from

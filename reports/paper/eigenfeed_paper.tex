@@ -41,7 +41,8 @@ exposure exceeds about $1-\lambda_j$. Eigenvalues close to $1$, which exist when
 communities that are hard to leave, therefore respond to very small amounts of random exposure.
 We prove the formula and a bound, and test the explanation by rewiring two real networks while
 keeping every degree fixed: dissolving the communities removes $83$--$100\%$ of the gap, and
-keeping the communities while randomising their insides leaves $46$--$86\%$ of it. We then state
+keeping the communities while randomising their insides leaves about $45\%$ of it on one network
+and $72$--$86\%$ on the other. We then state
 what these results do and do not imply about visibility on social media, deriving each statement
 from the mathematics.
 \end{abstract}
@@ -379,7 +380,12 @@ LastFM (28 communities) & 5.39 & 2.47 & 5.26 & 0.84 \\\bottomrule
 \end{tabular}
 \end{table}
 
-%ROBUSTNESS
+Community detection is not unique, so we repeated the within-community rewiring for five
+Louvain seeds and for greedy modularity maximisation \cite{cnm}. The surviving share of the gap is
+$82$--$86\%$ on Facebook across Louvain seeds and $72\%$ with greedy modularity (which finds a
+coarser split, modularity $0.78$ against $0.83$); on LastFM it is $44$--$47\%$ across all six. The
+qualitative conclusion is stable; the figure for Facebook is not precise to better than about ten
+points.
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.8\textwidth]{\fig{which_structure.png}}
@@ -452,8 +458,8 @@ random exposure improves anyone's beliefs.
 that bound is unaffected by rewiring inside communities. \emph{Measured}: with degrees held fixed, dissolving
 the communities raises the top-$20\%$ share at $\alpha = 0.85$ from $34.6\%$ to $51.8\%$ on Facebook
 and raises the share of users who see the view as a majority among their friends from $26\%$ to
-$77\%$; keeping the communities but randomising their insides preserves $86\%$ of the gap on Facebook
-and $46\%$ on LastFM. \emph{Interpretation}: tightly knit communities are usually discussed as a
+$77\%$; keeping the communities but randomising their insides preserves $72$--$86\%$ of the gap on Facebook
+and $44$--$47\%$ on LastFM, depending on how communities are found. \emph{Interpretation}: tightly knit communities are usually discussed as a
 problem (``filter bubbles'' \cite{pariser}). In this model they are also what prevents a few hubs
 from dominating everyone's feed once there is any exposure from outside. Whether that is desirable
 depends on who the hubs are; the mathematics is indifferent.

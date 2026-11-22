@@ -15,4 +15,6 @@ python -m scripts.task11_second_network
 python -m scripts.task12_which_structure
 python -m scripts.task13_corrected_shortcut
 python -m scripts.task14_feed_bias
+python -m scripts.task15_community_robustness
+python -m scripts.task16_maths_of_implications
 pytest

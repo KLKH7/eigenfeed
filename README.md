@@ -64,7 +64,7 @@ of eigenvalues near 1" is a feature of the Facebook sample, not a general law.
 
 **5. Which structure does it?** Keep each community's members and its links to other
 communities, but make the friendships inside it random. On Facebook 86% of the gap
-survives, so large separate communities are the main cause. On LastFM 46% survives,
+survives (72% to 86% across six ways of finding communities), so large separate communities are the main cause. On LastFM 46% survives (44% to 47%),
 so finer structure inside communities matters about as much.
 
 ![which structure](results/figures/which_structure.png)
@@ -155,6 +155,7 @@ The three layers of the argument:
 | `python -m scripts.task12_which_structure` | communities or finer structure? | `which_structure*.csv`, figure |
 | `python -m scripts.task13_corrected_shortcut` | can the shortcut be repaired? | `corrected_shortcut*.csv`, figure |
 | `python -m scripts.task14_feed_bias` | does it hold for a biased feed? | `feed_bias_*.csv`, figure |
+| `python -m scripts.task15_community_robustness` | does the split depend on how communities are found? | `community_robustness.csv` |
 | `python -m scripts.task16_maths_of_implications` | the three identities behind the implications | `implications_*.csv` |
 
 Supporting checks:
@@ -167,7 +168,7 @@ Supporting checks:
 | `python -m scripts.task5_partial_views` | what if views are only partly tied to connectedness? | `partial_views.csv`, figure |
 | `python -m scripts.task7_convergence` | how fast does power iteration converge? | `convergence.csv`, `convergence_summary.csv`, figure |
 | `python scripts/update_analysis.py` | original analysis from the project update | printed |
-| `pytest` | 126 checks, including a six-account example solvable by hand | |
+| `pytest` | 140 checks, including a six-account example solvable by hand | |
 
 All random seeds are fixed, so reruns give the same numbers. The simulated network
 is Barabási–Albert with `n = 4039`, `m = 22`, `seed = 1`.

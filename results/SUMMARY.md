@@ -19,7 +19,7 @@ The formula is proved in `reports/spectral-formula/spectral_formula_proof.pdf`.
 | 2 | Explanation | `task6_approximation`, `task9_spectral_error` | An exact eigenvalue formula: 6 of 4,039 eigenvalues, all above 0.99, cause most of the drop. |
 | 3 | Test (extension) | `task10_rewiring` | Rewire SNAP keeping every degree: those eigenvalues disappear and so does the drop. |
 | 4 | Replication | `task11_second_network` | On a second real network (LastFM) all three layers hold in direction; the effect is a third the size and is spread over many eigenvalues, not a handful. |
-| 5 | Which structure | `task12_which_structure` | Keep the communities and randomise everything inside them: 86% of the gap survives on SNAP Facebook, 46% on LastFM. Large communities are the main cause on Facebook; on LastFM finer structure matters as much. |
+| 5 | Which structure | `task12_which_structure`, `task15_community_robustness` | Keep the communities and randomise everything inside them: 86% of the gap survives on SNAP Facebook (72–86% across six ways of finding communities), 46% on LastFM (44–47%). Large communities are the main cause on Facebook; on LastFM finer structure matters as much. |
 | 6 | Corrected shortcut | `task13_corrected_shortcut` | Treating the largest eigenvalues exactly gets within 1 point with 25 eigenvalues on SNAP Facebook but needs 221 on LastFM. Following the first 20 feed steps exactly does better on both, with no eigenvalues. |
 | 7 | Feed bias | `task14_feed_bias` | The explanation holds for a biased feed. The gap is larger (24 points on SNAP Facebook at β = 0.5, against 17 at β = 0), the same eigenvalues carry it, and communities account for even more of it. |
 
@@ -270,8 +270,27 @@ Two limits on this reading. On SNAP, within-rewiring cannot remove triangles
 friendships inside them still form triangles; so "86%" is the share due to community
 membership, and the rest is an upper limit on what the exact wiring inside adds. And
 "within" also destroys any smaller groups that Louvain did not separate, so the part it
-removes is "structure finer than these communities", not triangles alone. A different
-community method or seed would shift the split.
+removes is "structure finer than these communities", not triangles alone.
+
+**How much does the split depend on the community detection?** (`task15_community_robustness`)
+We repeated the within-community rewiring for five Louvain seeds and for a second
+method, greedy modularity maximisation (Clauset-Newman-Moore). Share of the gap that
+survives, α = 0.85, β = 0, mean of 3 rewiring seeds:
+
+| partition | SNAP: communities | SNAP: surviving | LastFM: communities | LastFM: surviving |
+|---|---|---|---|---|
+| Louvain, seed 1 | 15 | 86% | 28 | 46% |
+| Louvain, seed 2 | 16 | 82% | 29 | 45% |
+| Louvain, seed 3 | 16 | 86% | 28 | 47% |
+| Louvain, seed 4 | 16 | 86% | 28 | 47% |
+| Louvain, seed 5 | 16 | 85% | 28 | 46% |
+| greedy modularity | 13 | 72% | 43 | 44% |
+
+The conclusion holds: communities carry most of the gap on SNAP Facebook (72% to 86%)
+and a little under half on LastFM (44% to 47%). The Louvain seed moves the figure by
+a few points. The method matters more on SNAP: greedy modularity finds a coarser,
+lower-quality split (modularity 0.78 against 0.83) and attributes less to it. So "86%"
+should be quoted as "roughly three quarters to six sevenths", not as a precise number.
 
 Figure: `figures/which_structure.png`. Tables: `which_structure*.csv`.
 
@@ -428,8 +447,8 @@ Figure: `figures/feed_bias.png`. Tables: `feed_bias_*.csv`.
   all of the gap. The size differs a lot (17 points and 5 points), and the claim that a
   few eigenvalues near 1 are responsible holds only for SNAP Facebook.
 - What traps the walker is mostly community membership on SNAP Facebook and a mix of
-  communities and finer structure on LastFM (section 5); that split depends on one
-  community detection run.
+  communities and finer structure on LastFM (section 5). The split moves by up to 14
+  points with the community detection method (72% to 86% on SNAP, 44% to 47% on LastFM).
 - Evidence is still thin: two networks is not many, both are samples chosen by SNAP,
   and the proof of the formula (now written out in `reports/spectral-formula/`, with
   every numbered equation checked numerically) still has to be read line by line by the
