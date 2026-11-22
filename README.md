@@ -8,6 +8,24 @@ distribution π, is "what gets seen". A view's *apparent share* is the π-mass o
 the accounts that hold it, and it can be far larger than the fraction of accounts
 that actually hold it.
 
+## About
+
+eigenfeed is a small research project on why some views look far more common online
+than they are. It treats a social feed as a Markov chain on a friendship network and
+uses linear algebra (eigenvalues of the feed matrix) to explain when and why a
+well-connected minority dominates what people see.
+
+- **What is in it:** a short Python library for the model, fourteen reproducible
+  experiments on two real networks, a proof of the main formula, and a
+  [10-page paper](reports/paper/eigenfeed_paper.pdf).
+- **Main result:** an exact formula that splits a view's visibility into one term per
+  eigenvalue, and a test showing that communities, not the number of friends each
+  account has, decide how sharply random exposure cuts a well-connected view.
+- **Who made it:** Group 12 of MATH UN2015, Linear Algebra and Probability, Columbia
+  University, Fall 2026.
+- **Status:** a course project and a draft. It is a model, not a measurement of any
+  real platform; see [Limits](#limits) and [IMPLICATIONS.md](IMPLICATIONS.md).
+
 ## The question
 
 **Why does a little random exposure cut the apparent share of a well-connected view
