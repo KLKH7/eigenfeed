@@ -11,7 +11,7 @@ project update (n = 4039, m = 22, seed = 1), used only as a contrast.
 The answer has three layers, then a replication on a second real network and a
 follow-up that separates two kinds of structure, and a test of whether the explanation
 can be turned into a better prediction, and a check that all of it survives a biased feed.
-The formula is proved in `reports/spectral-formula/spectral_formula_proof.tex`.
+The formula is proved in `reports/spectral-formula/spectral_formula_proof.pdf`.
 
 | | Layer | Script | Result |
 |---|---|---|---|

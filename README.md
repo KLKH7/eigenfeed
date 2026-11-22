@@ -80,7 +80,8 @@ favouring popular accounts the gap is larger (24 points on Facebook at β = 0.5,
 for even more of it (94% on Facebook, 54% on LastFM).
 
 The formula and its error bound are proved in
-[reports/spectral-formula/spectral_formula_proof.tex](reports/spectral-formula/spectral_formula_proof.tex);
+[reports/spectral-formula/spectral_formula_proof.pdf](reports/spectral-formula/spectral_formula_proof.pdf)
+(4 pages, LaTeX source alongside);
 every numbered equation there is checked numerically by `tests/test_proof_identities.py`.
 
 Full numbers, supporting checks and caveats: [results/SUMMARY.md](results/SUMMARY.md).
