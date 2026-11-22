@@ -86,6 +86,7 @@ every numbered equation there is checked numerically by `tests/test_proof_identi
 
 Full numbers, supporting checks and caveats: [results/SUMMARY.md](results/SUMMARY.md).
 How this sits next to recent research: [RELATED_WORK.md](RELATED_WORK.md).
+What the findings do and do not mean for social media and public life: [IMPLICATIONS.md](IMPLICATIONS.md).
 
 ## The model
 
