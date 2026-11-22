@@ -84,6 +84,9 @@ The formula and its error bound are proved in
 (4 pages, LaTeX source alongside);
 every numbered equation there is checked numerically by `tests/test_proof_identities.py`.
 
+**The paper:** [reports/paper/eigenfeed_paper.pdf](reports/paper/eigenfeed_paper.pdf) (10 pages:
+model, proofs, experiments, and what the mathematics does and does not imply).
+
 Full numbers, supporting checks and caveats: [results/SUMMARY.md](results/SUMMARY.md).
 How this sits next to recent research: [RELATED_WORK.md](RELATED_WORK.md).
 What the findings do and do not mean for social media and public life: [IMPLICATIONS.md](IMPLICATIONS.md).
@@ -152,6 +155,7 @@ The three layers of the argument:
 | `python -m scripts.task12_which_structure` | communities or finer structure? | `which_structure*.csv`, figure |
 | `python -m scripts.task13_corrected_shortcut` | can the shortcut be repaired? | `corrected_shortcut*.csv`, figure |
 | `python -m scripts.task14_feed_bias` | does it hold for a biased feed? | `feed_bias_*.csv`, figure |
+| `python -m scripts.task16_maths_of_implications` | the three identities behind the implications | `implications_*.csv` |
 
 Supporting checks:
 
@@ -206,7 +210,7 @@ src/        model code, one short function per quantity
 scripts/    one script per experiment
 tests/      pytest checks
 results/    CSV tables, figures/ and SUMMARY.md
-reports/    the written project update (LaTeX + PDF) and the proof of the formula (LaTeX)
+reports/    the paper, the hand-checkable proof of the formula, and the project update (LaTeX + PDF)
 ```
 
 ## Limits
