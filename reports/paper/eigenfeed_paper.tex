@@ -23,7 +23,7 @@
 \title{Who Gets Seen: Why a Little Random Exposure Sharply Cuts\\ the Visibility of Well-Connected Views}
 \author{Kian Kinner Lakhani \and Mahrukh Khizar \and Brain Yuzhou Xiang\\[2pt]
 {\small Group 12, MATH UN2015 Linear Algebra and Probability, Columbia University}}
-\date{Draft, November 2026}
+\date{Complete draft, December 2026}
 
 \begin{document}
 \maketitle
@@ -47,7 +47,7 @@ what these results do and do not imply about visibility on social media, derivin
 from the mathematics.
 \end{abstract}
 
-\section{Introduction}
+\section{Question and motivation}\label{sec:question}
 
 What people see online is not a uniform sample of what people think. Lerman, Yan and Wu
 \cite{lerman} showed that a trait held by a few well-connected nodes can look like the majority in
@@ -60,25 +60,33 @@ undirected network with degree-biased steps.
 Our starting point is an observation that the standard heuristic gets badly wrong. On a real
 network, a few percent of random exposure removes a large part of the over-representation of a
 well-connected view; on a simulated network with the same size and mean degree it removes almost
-none. The question of this paper is \emph{why}, and the answer is spectral.
+none.
 
-\textbf{Contributions.}
-\begin{enumerate}
-  \item An exact formula for the apparent share as a sum over the eigenvalues of the feed matrix,
-        an explicit expression and a bound for the error of the usual approximation, and two
-        ways of repairing the approximation (Section~\ref{sec:theory}).
-  \item A reading of the formula in which each eigenvalue has a threshold amount of random
-        exposure, about $1-\lambda_j$, at which its contribution appears (Proposition~\ref{prop:switch}).
-  \item Experiments on two real networks: the formula is exact to rounding error; degree-preserving
-        rewiring isolates communities as the main cause on one network and as about half the
-        cause on the other; the conclusions hold for a biased feed (Section~\ref{sec:experiments}).
-  \item Implications for visibility, each stated as a consequence of a numbered result, with the
-        limits of the model (Section~\ref{sec:implications}).
-\end{enumerate}
+\textbf{Our question.} \emph{Why does a small amount of random exposure cut the apparent share of a
+well-connected view so sharply on a real network, when the standard approximation says it should
+barely matter?} The answer turns out to be spectral: it lies in the eigenvalues of the feed matrix.
+
+\textbf{Why it is worth investigating.} How much of a feed comes from outside a reader's own
+network is a design choice that platforms make. If a few percent of it changes who is seen by
+tens of percentage points, then the usual back-of-envelope reasoning about feeds is unreliable
+exactly where it matters, and it is worth knowing which property of a network decides this. The
+question is also a natural one for this course: the model is a Markov chain, and the answer is a
+statement about eigenvalues.
+
+\textbf{What this report does.} We prove an exact formula for the apparent share as a sum over
+the eigenvalues of the feed matrix, and show that each eigenvalue has a threshold amount of random
+exposure, about $1-\lambda_j$, at which its contribution appears (Section~\ref{sec:theory}). We
+then test the explanation on two real networks by rewiring them with every degree held fixed
+(Section~\ref{sec:data} onwards), record how each result was checked (Section~\ref{sec:verification})
+and state what the results support (Section~\ref{sec:implications}).
 We did not find the formula or the rewiring experiments stated for this model in a short literature
 search; we have not established novelty.
 
-\section{Model}\label{sec:model}
+The code, the result tables and the tests are at \url{https://github.com/KLKH7/eigenfeed}.
+
+\section{Background and mathematical framework}\label{sec:model}
+
+\subsection{The model and notation}
 
 There are $n \ge 2$ accounts. $A$ is the symmetric $0/1$ adjacency matrix of a connected friendship
 network with zero diagonal, and $d_i$ is the degree of account $i$. Each account has a weight
@@ -107,17 +115,53 @@ with probability $1-\alpha$ the reader is at a random account (share $p$), and o
 followed the feed, which is treated as if it had already reached its long-run distribution
 (share $pr$).
 
-\section{Theory}\label{sec:theory}
+\subsection{Assumptions}\label{sec:assumptions}
+
+Everything in this report rests on the following assumptions. Section~\ref{sec:limits} says what
+goes wrong when each fails.
+\begin{enumerate}
+  \item Friendship is mutual, so $A$ is symmetric. This is what makes the feed matrix similar to
+        a symmetric matrix (Lemma~\ref{lem:sym}).
+  \item The network is connected, so the feed chain is irreducible and the eigenvalue $1$ is
+        simple.
+  \item Every weight $w_i$ is positive, and in the experiments $w_i = d_i^{\beta}$: the feed ranks
+        by popularity and by nothing else.
+  \item A random post is uniform over all accounts, and whether the next post is random does not
+        depend on where the reader is.
+  \item The network and the set $H$ of holders do not change while the reader browses.
+\end{enumerate}
+
+\subsection{The roles of linear algebra and probability}
+
+\textbf{Probability} supplies the model and the meaning of the answer. A reader's position is a
+Markov chain with transition matrix $G$. Its stationary distribution $\pi$ is the long-run
+fraction of views that each account receives, by the ergodic theorem. The number of feed steps
+since the last random post is geometric, with probability $(1-\alpha)\alpha^{k}$ of exactly $k$
+steps, and this is what turns the stationary distribution into a weighted sum over walk lengths
+(Lemma~\ref{lem:series}). Over-representation is a covariance between visibility and holding the
+view, and the expected apparent share of a randomly chosen set is its true share
+(Proposition~\ref{prop:cov}). The experiments are randomised: networks are rewired at random, and
+we report means and standard deviations over seeds.
+
+\textbf{Linear algebra} supplies the explanation. The stationary distribution is a left
+eigenvector of $G$ with eigenvalue $1$. The feed matrix $P$ is not symmetric, but it is similar
+to a symmetric matrix, so the spectral theorem gives real eigenvalues and an orthonormal basis of
+eigenvectors. Writing $P^{k}$ in that basis turns the sum over walk lengths into one geometric
+series per eigenvalue, and that is the whole formula. Perron--Frobenius gives the eigenvalue $1$
+and its eigenvector, the matrix geometric series inverts $I - \alpha P$, and Cauchy--Schwarz in
+the eigenbasis gives the error bound. Numerically, $\pi$ comes from one sparse linear solve and
+the eigenvalues from a symmetric eigendecomposition.
+
+\subsection{Established results we use}\label{sec:established}
+
+The four results in this subsection are standard. We prove the first three for our model because
+the proofs are short and the later arguments depend on their exact form; the fourth we quote.
 
 \begin{lemma}\label{lem:pi1}
 $\pione_i = w_i s_i / Z$ with $Z = \sum_i w_i s_i$ satisfies $\pione P = \pione$.
 For $\beta = 0$ this is $\pione_i = d_i / \sum_k d_k$ and $r$ is the mean degree of the holders divided
 by the overall mean degree.
 \end{lemma}
-\begin{proof}
-$\pione_i P_{ij} = A_{ij} w_i w_j / Z$ is symmetric in $i,j$, so $\pione_i P_{ij} = \pione_j P_{ji}$;
-summing over $i$ gives $(\pione P)_j = \pione_j \sum_i P_{ji} = \pione_j$.
-\end{proof}
 
 \begin{lemma}\label{lem:sym}
 Let $C = \operatorname{diag}(\sqrt{\pione_i})$. Then $S = C P C^{-1}$ is symmetric, so there are real
@@ -125,22 +169,33 @@ $\lambda_1 \ge \dots \ge \lambda_n$ and orthonormal $v_1,\dots,v_n$ with
 $P^{k} = C^{-1}\bigl(\sum_j \lambda_j^{k} v_j v_j^{T}\bigr) C$ for all $k \ge 0$. Moreover
 $\lambda_1 = 1$, $v_1 = C\one$, and $-1 \le \lambda_j < 1$ for $j \ge 2$.
 \end{lemma}
-\begin{proof}
-$S_{ij} = A_{ij}\sqrt{w_i w_j}/\sqrt{s_i s_j}$ by direct substitution. The spectral theorem gives the
-decomposition of $S$, hence of $P^{k} = C^{-1}S^{k}C$. $S C\one = C P \one = C\one$ and
-$\|C\one\|^{2} = \sum_i \pione_i = 1$. $P$ is stochastic, so $|\lambda_j| \le 1$; it is irreducible
-because the network is connected, so by Perron--Frobenius the eigenvalue $1$ is simple.
-\end{proof}
 
 \begin{lemma}\label{lem:series}
 For $\alpha < 1$, \quad $\pi = (1-\alpha)\sum_{k \ge 0} \alpha^{k}\, u P^{k}$.
 \end{lemma}
-\begin{proof}
-$\pi G = \alpha \pi P + (1-\alpha)u$ because $\pi\one = 1$, so $\pi(I-\alpha P) = (1-\alpha)u$, and
-$(I-\alpha P)^{-1} = \sum_k \alpha^{k}P^{k}$ since the eigenvalues of $\alpha P$ have modulus at most $\alpha$.
-\end{proof}
 The term $uP^{k}$ is the distribution of a reader $k$ feed steps after a random post, and
 $(1-\alpha)\alpha^{k}$ is the probability that the last random post was exactly $k$ steps ago.
+
+\begin{proposition}[communities force eigenvalues near $1$]\label{prop:cheeger}
+For a set $S$ of accounts let $\Phi(S) = \sum_{i\in S,\,j\notin S}\pione_i P_{ij} \big/ \pione(S)$ be
+the probability, in the long run of the feed alone, of leaving $S$ in one step given that the reader is
+in $S$. Then for every $S$ with $\pione(S) \le \frac12$,
+\[
+  1 - \lambda_2 \;\le\; 2\,\Phi(S).
+\]
+For $\beta = 0$, $\Phi(S)$ is the number of friendships leaving $S$ divided by the sum of the degrees
+in $S$.
+\end{proposition}
+This is the easy direction of Cheeger's inequality for reversible chains
+\cite[Theorem 13.10]{levinperes}; we use it without proof. For $\beta = 0$ the expression for
+$\Phi(S)$ follows from $\pione_iP_{ij} = A_{ij}/\sum_k d_k$. A swap of two friendships inside $S$
+changes neither count, so rewiring inside communities cannot change any community's $\Phi$.
+
+\section{Methods and results}\label{sec:experiments}
+
+\subsection{The spectral formula and its consequences}\label{sec:theory}
+
+This subsection contains the results we derived for this model.
 
 Define the \emph{weight of the view on eigenvalue $\lambda_j$},
 \begin{equation}\label{eq:weights}
@@ -155,16 +210,6 @@ For every set $H$ and every $0 < \alpha < 1$:
   p\,[\alpha r + (1-\alpha)] - \pi(H) &= -\alpha(1-\alpha)\sum_{j=2}^{n} a_j\,\frac{\lambda_j}{1-\alpha\lambda_j}. \label{eq:error}
 \end{align}
 \end{theorem}
-\begin{proof}
-By Lemma~\ref{lem:sym}, $uP^{k}\oneH = \sum_j \lambda_j^{k}(uC^{-1}v_j)(v_j^{T}C\oneH)$, which is the
-first part of \eqref{eq:kstep}. With $v_1 = C\one$: $uC^{-1}v_1 = u\one = 1$ and
-$v_1^{T}C\oneH = \sum_{i\in H}\pione_i$, so $a_1 = \pione(H)$; and $k = 0$ gives $\sum_j a_j = u\oneH = p$.
-Applying Lemma~\ref{lem:series} to $\oneH$ and summing the geometric series in each $j$ (a finite sum
-over $j$, and $|\alpha\lambda_j| < 1$) gives \eqref{eq:exact}. Finally
-$p[\alpha r + (1-\alpha)] = \alpha a_1 + (1-\alpha)\sum_j a_j = a_1 + (1-\alpha)\sum_{j\ge2}a_j$, while
-the $j=1$ term of \eqref{eq:exact} is $a_1$; subtracting,
-$(1-\alpha)\sum_{j\ge2} a_j\bigl(1 - \tfrac{1}{1-\alpha\lambda_j}\bigr)$ is the right side of \eqref{eq:error}.
-\end{proof}
 
 The shortcut is exactly what \eqref{eq:exact} becomes when every $\lambda_j$, $j \ge 2$, is replaced
 by $0$: it assumes that one feed step erases all memory of where the reader was.
@@ -182,48 +227,17 @@ $\varepsilon_j = (1-\lambda_j)/(2-\lambda_j)$. Consequently
   \qquad\text{whereas the shortcut has slope}\quad \sum_{j=2}^{n} a_j = p - pr .
 \end{equation}
 \end{proposition}
-\begin{proof}
-$(1-\alpha)/(1-\alpha\lambda) = \varepsilon/(1-\lambda+\varepsilon\lambda)$, and $\sigma_j'(\varepsilon) =
-(1-\lambda_j)/((1-\lambda_j)+\varepsilon\lambda_j)^2 > 0$. Solving $\sigma_j = \frac12$ gives
-$\varepsilon_j$, and $\sigma_j'(0) = 1/(1-\lambda_j)$.
-\end{proof}
 So the weight $a_j$ is felt once random exposure passes roughly $1-\lambda_j$: at $\lambda_j = 0.99$
 half of it is felt at $\varepsilon \approx 0.01$, at $\lambda_j = 0.5$ at $\varepsilon \approx 0.33$,
 and at $\lambda_j = 0$ at $\varepsilon = 0.5$. The total weight to be switched on is
 $\sum_{j\ge2}a_j = p - pr$, which is negative for an over-represented view. A view whose weight sits
 on eigenvalues near $1$ therefore loses its over-representation almost immediately.
 
-\begin{theorem}[error bound]\label{thm:bound}
-Let $\rho = \max_{j\ge2}|\lambda_j|$ and $\chi^{2} = \frac{1}{n^{2}}\sum_i 1/\pione_i - 1$. Then
-\[
-  \bigl|\,p[\alpha r + (1-\alpha)] - \pi(H)\,\bigr| \;\le\;
-  \alpha(1-\alpha)\,\frac{\rho}{1-\alpha\rho}\,\sqrt{\chi^{2}\,\pione(H)\bigl(1-\pione(H)\bigr)} .
-\]
-\end{theorem}
-\begin{proof}
-$f(\lambda) = \lambda/(1-\alpha\lambda)$ is increasing on $[-1,1]$, so $|f(\lambda_j)| \le \rho/(1-\alpha\rho)$
-for $j \ge 2$. Write $a_j = x_j y_j$ with $x_j = uC^{-1}v_j$, $y_j = v_j^{T}C\oneH$. By
-Cauchy--Schwarz, $\sum_{j\ge2}|a_j| \le (\sum_{j\ge2}x_j^{2})^{1/2}(\sum_{j\ge2}y_j^{2})^{1/2}$. Since the
-$v_j$ are an orthonormal basis, $\sum_{j\ge1}x_j^{2} = \|C^{-1}u^{T}\|^{2} = \frac{1}{n^{2}}\sum_i 1/\pione_i$
-and $x_1 = 1$; likewise $\sum_{j\ge1}y_j^{2} = \|C\oneH\|^{2} = \pione(H)$ and $y_1 = \pione(H)$.
-\end{proof}
 
-\begin{corollary}[two repairs]\label{cor:repairs}
-(a) Let $T_K = (1-\alpha)\sum_{k<K}\alpha^{k}(uP^{k})(H) + \alpha^{K}pr$, which follows the first $K$
-feed steps exactly ($T_1$ is the shortcut). Then
-$T_K - \pi(H) = -(1-\alpha)\sum_{j\ge2} a_j (\alpha\lambda_j)^{K}/(1-\alpha\lambda_j)$.\\
-(b) Let $M \ni 1$ be a set of indices and $Q_M = \sum_{j\in M}a_j\frac{1-\alpha}{1-\alpha\lambda_j} +
-(1-\alpha)(p - \sum_{j\in M}a_j)$, which treats the eigenvalues in $M$ exactly. Then
-$Q_M - \pi(H) = -\alpha(1-\alpha)\sum_{j\notin M} a_j\lambda_j/(1-\alpha\lambda_j)$.
-\end{corollary}
-\begin{proof}
-Both follow from \eqref{eq:kstep} and \eqref{eq:exact}: for (a) sum the finite geometric series and
-note that the $j=1$ remainder $a_1\alpha^{K}$ cancels $\alpha^{K}pr$; for (b) use $p - \sum_{j\in M}a_j
-= \sum_{j\notin M}a_j$.
-\end{proof}
 
-Two further facts connect the formula to the structure of the network and to the meaning of
-``over-represented''.
+Appendix~\ref{app:proofs} also gives a bound on the error of the shortcut in terms of the largest
+eigenvalue below $1$ (Theorem~\ref{thm:bound}) and two ways of repairing the shortcut
+(Corollary~\ref{cor:repairs}). One further fact fixes the meaning of ``over-represented''.
 
 \begin{proposition}[distortion is covariance]\label{prop:cov}
 For any $H$, with $h_i = 1$ if $i \in H$ and $0$ otherwise,
@@ -234,27 +248,8 @@ For any $H$, with $h_i = 1$ if $i \in H$ and $0$ otherwise,
 In particular, if $H$ is a uniformly random set of a given size then $\mathbb{E}[\pi(H)] = p$ for
 every $\alpha$ and every choice of weights.
 \end{proposition}
-\begin{proof}
-$\sum_i \pi_i = 1$ and $\frac1n\sum_i h_i = p$, so $n\operatorname{Cov}(\pi_i,h_i) = \pi(H) - p$. For a
-random set, $\mathbb{P}(i \in H) = p$ for each $i$, so $\mathbb{E}[\pi(H)] = \sum_i \pi_i\,p = p$.
-\end{proof}
 
-\begin{proposition}[communities force eigenvalues near $1$]\label{prop:cheeger}
-For a set $S$ of accounts let $\Phi(S) = \sum_{i\in S,\,j\notin S}\pione_i P_{ij} \big/ \pione(S)$ be
-the probability, in the long run of the feed alone, of leaving $S$ in one step given that the reader is
-in $S$. Then for every $S$ with $\pione(S) \le \frac12$,
-\[
-  1 - \lambda_2 \;\le\; 2\,\Phi(S).
-\]
-For $\beta = 0$, $\Phi(S)$ is the number of friendships leaving $S$ divided by the sum of the degrees
-in $S$.
-\end{proposition}
-This is the easy direction of Cheeger's inequality for reversible chains
-\cite[Theorem 13.10]{levinperes}; we use it without proof. For $\beta = 0$ the expression for
-$\Phi(S)$ follows from $\pione_iP_{ij} = A_{ij}/\sum_k d_k$. A swap of two friendships inside $S$
-changes neither count, so rewiring inside communities cannot change any community's $\Phi$.
-
-\section{Experiments}\label{sec:experiments}
+\subsection{Data and computational methods}\label{sec:data}
 
 \textbf{Data.} SNAP ego-Facebook \cite{mcauley,snap}: $4{,}039$ accounts, $88{,}234$ friendships,
 connected, mean degree $43.7$, average clustering $0.61$. SNAP LastFM Asia \cite{lastfm,snap}:
@@ -262,6 +257,12 @@ $7{,}624$ accounts, $27{,}806$ friendships, connected, mean degree $7.3$, cluste
 contrast, a Barab\'asi--Albert network with $n = 4{,}039$ and $m = 22$ (clustering $0.04$). The view
 is held by the top $20\%$ of accounts by degree unless stated. All random seeds are fixed, repeated
 runs give byte-identical tables, and the code and tables are in the repository.
+
+\textbf{Methods.} For each network and each pair $(\alpha,\beta)$ we build $P$ as a sparse matrix,
+obtain $\pi$ from the sparse linear system $\pi(I - \alpha P) = (1-\alpha)u$, and obtain the
+eigenvalues and eigenvectors from a dense symmetric eigendecomposition of $S$ (Lemma~\ref{lem:sym}).
+The weights $a_j$ come from \eqref{eq:weights}. Rewiring uses random double edge swaps, and
+communities are found with the Louvain method; both are described where they are first used.
 
 \subsection{The observation}
 
@@ -330,7 +331,7 @@ LastFM & weight & $0.0$ & $-3.2$ & $-12.9$ & $-6.8$ & $-19.5$ & $-42.4$ \\
 If structure beyond the degrees is the cause, removing it should remove the gap. We apply random
 double edge swaps \cite{maslov} (replace friendships $a$--$b$, $c$--$d$ by $a$--$d$, $c$--$b$), which
 keep every degree. At $\beta = 0$ the top-$20\%$ set, $r$ and the shortcut are then unchanged, and
-only $\pi(H)$ can move. Table~\ref{tab:rewire} and Figure~\ref{fig:rewire} show the result over ten
+only $\pi(H)$ can move. Table~\ref{tab:rewire} (and Figure~\ref{fig:rewire} in Appendix~\ref{app:more}) show the result over ten
 seeds. On Facebook the apparent share rises from $34.6\%$ to the shortcut's $51.8\%$ as
 $\rho$ falls from $0.9992$ to about $0.44$. On LastFM (where swaps that would disconnect the network
 are rejected) it rises from $50.7\%$ to $55.2\%$ against a shortcut of $56.0\%$: $83\%$ of the gap
@@ -349,11 +350,6 @@ LastFM, 3 swaps per edge & 0.008 & $0.904 \pm 0.016$ & $55.15\% \pm 0.08$ & $65.
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]\centering
-\includegraphics[width=\textwidth]{\fig{rewiring.png}}
-\caption{Degree-preserving rewiring of the Facebook network. Left: clustering and spectral gap.
-Middle: apparent share (dotted lines: the shortcut). Right: shortcut error against spectral gap.}\label{fig:rewire}
-\end{figure}
 
 \subsection{Which structure: communities or what is inside them?}
 
@@ -380,6 +376,273 @@ LastFM (28 communities) & 5.39 & 2.47 & 5.26 & 0.84 \\\bottomrule
 \end{tabular}
 \end{table}
 
+
+
+The surviving share depends somewhat on how communities are found: $72$--$86\%$ on Facebook and
+$44$--$47\%$ on LastFM across six methods (Appendix~\ref{app:more}).
+
+\subsection{Two further results}\label{sec:further}
+
+Both are given in full in Appendix~\ref{app:more}. \emph{A biased feed.} For $\beta > 0$ the formula
+is unchanged, the gap is larger (it peaks at $23.9$ points on Facebook near $\beta = 0.5$), and full
+rewiring still closes it. \emph{Repairing the shortcut.} Following the first $K = 20$ feed steps
+exactly brings the error under $0.6$ points on both networks. The eigenvalues explain the gap;
+they are not the efficient way to compute the share, which is one sparse linear solve.
+
+\section{Verification and limitations}\label{sec:verification}
+
+\subsection{How we checked the results}
+
+\begin{enumerate}
+  \item \textbf{The stationary distribution, three ways.} On the Facebook network we computed
+        $\pi$ by a sparse linear solve, by power iteration and by simulating a walk of
+        $5 \times 10^{6}$ steps. The solve and power iteration agree to within $1.2 \times 10^{-9}$
+        in $L^1$ distance in every setting, and the residual $\|\pi G - \pi\|_1$ of the solve is
+        below $10^{-15}$. The simulated walk agrees to within $0.02$--$0.03$, with error falling
+        like $\sqrt{n/\text{steps}}$ as it should.
+  \item \textbf{The formula against a direct computation.} Formula \eqref{eq:exact} uses the
+        eigendecomposition and the linear solve does not. They agree to $13$ decimal places on
+        all three networks, for five values of $\beta$ and three of $\alpha$.
+  \item \textbf{A case small enough to do by hand.} A six-account network (friendships A--B,
+        A--C, A--D, B--E, B--F, view held by A and B) is worked through every step of the proof,
+        and a script prints each intermediate quantity for comparison with the hand calculation.
+  \item \textbf{Automated tests.} The repository has $140$ checks, all passing: the six-account
+        example, properties of $\pi$, each identity in Theorem~\ref{thm:formula} and
+        Corollary~\ref{cor:repairs} on small and real networks, and the statements used in
+        Section~\ref{sec:implications}.
+  \item \textbf{A prediction that could have failed.} Proposition~\ref{prop:cov} says a randomly
+        held view is not distorted. Random $20\%$ views stay between $19.8\%$ and $20.6\%$ in
+        all $25$ settings.
+  \item \textbf{The bounds.} The bound of Theorem~\ref{thm:bound} holds on every network
+        ($0.72$ against an actual error of $0.17$ on Facebook), and so does the Cheeger bound
+        of Proposition~\ref{prop:cheeger} ($0.0035$ against an actual $1-\lambda_2$ of $0.0008$).
+  \item \textbf{Randomness.} Every rewiring experiment is repeated over ten seeds and reported
+        as mean and standard deviation. All seeds are fixed, and re-running the whole pipeline
+        gives byte-identical tables.
+  \item \textbf{Dependence on choices we made.} The analysis was repeated on a second real
+        network, for five values of the feed bias, and for six ways of finding communities
+        (five Louvain seeds and greedy modularity).
+\end{enumerate}
+
+\subsection{Assumptions, limitations, and where the approach fails}\label{sec:limits}
+
+\textbf{Directed networks.} The whole of Section~\ref{sec:theory} depends on friendship being
+mutual. Follower networks are directed; $P$ is then not similar to a symmetric matrix, its
+eigenvalues can be complex, and nothing in Section~\ref{sec:theory} applies as stated.
+
+\textbf{The feed rule.} The weight $d^{\beta}$ is a stand-in for real ranking, which uses
+engagement, recency and personal history. Random posts are uniform over accounts, which no real
+feed does.
+
+\textbf{What is shown, not what is believed.} The model describes exposure. Views were assigned
+by degree or at random; we have no opinion data, so we cannot say how over-represented any real
+opinion is.
+
+\textbf{Two networks.} There are two real networks, both partial and from one source, and the
+effect differs threefold between them, so no single number here is ``the'' effect.
+
+\textbf{The bound is loose.} Theorem~\ref{thm:bound} is correct but about four times the actual
+error on Facebook, so it certifies that the shortcut is good when $\rho$ is small and says little
+when $\rho$ is close to $1$.
+
+\textbf{Communities are not uniquely defined.} The split between ``communities'' and ``what is
+inside them'' depends on the community-detection method. The qualitative conclusion is stable;
+the figure for Facebook moves between $72\%$ and $86\%$.
+
+\textbf{Cost.} The explanation needs every eigenvalue, which is a dense eigendecomposition and
+takes time of order $n^{3}$. That is fine for a few thousand accounts and not for millions. The
+share itself needs only one sparse solve.
+
+\textbf{Data.} Both datasets are public and anonymised; we used only the links and made no
+inference about any individual.
+
+\subsection{Unfinished and uncertain parts}\label{sec:unfinished}
+
+\begin{itemize}
+  \item \textbf{Novelty is not established.} We did not find the formula or the rewiring
+        experiments stated for this model, but the literature search was short.
+  \item \textbf{One step is observed, not proved.} Within-community rewiring leaves $\lambda_2$
+        unchanged to four decimals. Proposition~\ref{prop:cheeger} explains why an upper bound on
+        $1-\lambda_2$ cannot change; it does not prove that $\lambda_2$ itself stays put.
+  \item \textbf{Cheeger's inequality is quoted, not proved.} We use the easy direction from
+        \cite{levinperes} without reproducing the proof.
+  \item \textbf{The within-community share for Facebook is imprecise,} to about ten points, for
+        the reason given above.
+  \item \textbf{LastFM is only half explained.} About half of its gap comes from structure
+        finer than communities, spread over roughly a thousand eigenvalues, and we have not
+        identified what that structure is.
+\end{itemize}
+
+\section{Conclusions and further questions}\label{sec:implications}
+
+\subsection{What the results support}
+
+Each statement is derived in Appendix~\ref{app:implications}, where what is proved, what is
+measured and what is interpretation are kept apart.
+\begin{enumerate}
+  \item \textbf{Over-representation is a covariance} (Proposition~\ref{prop:cov}). The network and
+        the feed do not inflate views as such; they inflate views held by visible accounts.
+  \item \textbf{The size of the distortion is a property of structure and design, not of opinion}
+        (Theorem~\ref{thm:formula}). The same $20\%$ of accounts receive between $28\%$ and $90\%$
+        of exposure across Table~\ref{tab:grid}.
+  \item \textbf{With communities, a little exposure from outside has a large effect and more has
+        less} (Proposition~\ref{prop:switch}). The initial slope is $250$ times the shortcut's on
+        Facebook, $4$ times on LastFM and equal to it on the simulated network.
+  \item \textbf{Communities limit the reach of the best-connected accounts}
+        (Proposition~\ref{prop:cheeger}). With degrees fixed, dissolving them raises the
+        top-$20\%$ share from $34.6\%$ to $51.8\%$ on Facebook.
+  \item \textbf{Ranking by popularity concentrates exposure} (Lemma~\ref{lem:pi1}). At $\beta = 1$,
+        $\alpha = 1$, fewer than $5\%$ of accounts receive half of all exposure on Facebook.
+\end{enumerate}
+These are statements about what is shown, not about what anyone comes to believe.
+
+
+\subsection{What we learned}
+
+A few percent of random exposure sharply reduces the visibility of a well-connected view on a real
+network because the view's weight sits on eigenvalues of the feed matrix close to $1$, and such
+eigenvalues respond to random exposure of the order of their distance from $1$. Those eigenvalues
+come from structure beyond the degrees: on one network almost entirely from large communities, on
+the other about equally from communities and from finer structure. The explanation is exact, holds
+for a biased feed, and survives a test in which the degrees are held fixed.
+
+\subsection{Further questions}
+
+\begin{itemize}
+  \item Does any of this survive on directed (follower) networks, where the spectral theorem is
+        not available?
+  \item What is the finer structure that carries half of the gap on LastFM?
+  \item Is the effect closer to Facebook's or to LastFM's on other real networks?
+  \item With real opinion data, how strongly does holding a view go with being well connected,
+        which is the one quantity (Proposition~\ref{prop:cov}) that decides how distorted it is?
+  \item Can the bound of Theorem~\ref{thm:bound} be tightened using the weights $a_j$ and not
+        only the largest eigenvalue?
+\end{itemize}
+
+\section{References}\label{sec:references}
+
+\textbf{Established ideas.} The majority illusion \cite{lerman}, the friendship paradox
+\cite{feld}, the PageRank chain \cite{brinpage}, Cheeger's inequality and the theory of
+reversible Markov chains \cite{levinperes}, degree-preserving rewiring \cite{maslov}, and the
+community-detection methods \cite{louvain,cnm} are taken from the literature. The two datasets
+are from \cite{mcauley,lastfm,snap}. The social-science sources \cite{prentice,noelle,pariser,bail}
+are cited for context only; we test none of their claims.
+
+\textbf{Results we reproduced.} Lemmas~\ref{lem:pi1}--\ref{lem:series} are standard facts
+about reversible chains and PageRank, which we proved for our model and checked numerically. We
+recomputed the size, connectedness, mean degree and clustering of both datasets from the raw
+files.
+
+\textbf{Results we investigated ourselves.} Theorem~\ref{thm:formula},
+Proposition~\ref{prop:switch}, Theorem~\ref{thm:bound}, Corollary~\ref{cor:repairs} and
+Proposition~\ref{prop:cov}, and every experiment in Section~\ref{sec:experiments}. As stated in
+Section~\ref{sec:unfinished}, we have not established that these are new.
+
+{\renewcommand{\section}[2]{}
+\begin{thebibliography}{99}\small
+\bibitem{lerman} K. Lerman, X. Yan, X.-Z. Wu. The ``majority illusion'' in social networks. \emph{PLoS ONE} 11(2), 2016.
+\bibitem{feld} S. Feld. Why your friends have more friends than you do. \emph{American Journal of Sociology} 96(6), 1991.
+\bibitem{brinpage} S. Brin, L. Page. The anatomy of a large-scale hypertextual Web search engine. \emph{Computer Networks and ISDN Systems} 30, 1998.
+\bibitem{levinperes} D. Levin, Y. Peres. \emph{Markov Chains and Mixing Times}, 2nd ed. American Mathematical Society, 2017.
+\bibitem{mcauley} J. McAuley, J. Leskovec. Learning to discover social circles in ego networks. \emph{NIPS}, 2012.
+\bibitem{lastfm} B. Rozemberczki, R. Sarkar. Characteristic functions on graphs: birds of a feather, from statistical descriptors to parametric models. \emph{CIKM}, 2020.
+\bibitem{snap} J. Leskovec, A. Krevl. SNAP Datasets: Stanford large network dataset collection. \url{http://snap.stanford.edu/data}, 2014.
+\bibitem{maslov} S. Maslov, K. Sneppen. Specificity and stability in topology of protein networks. \emph{Science} 296, 2002.
+\bibitem{louvain} V. Blondel, J.-L. Guillaume, R. Lambiotte, E. Lefebvre. Fast unfolding of communities in large networks. \emph{Journal of Statistical Mechanics}, 2008.
+\bibitem{cnm} A. Clauset, M. Newman, C. Moore. Finding community structure in very large networks. \emph{Physical Review E} 70, 2004.
+\bibitem{prentice} D. Prentice, D. Miller. Pluralistic ignorance and alcohol use on campus. \emph{Journal of Personality and Social Psychology} 64(2), 1993.
+\bibitem{noelle} E. Noelle-Neumann. The spiral of silence: a theory of public opinion. \emph{Journal of Communication} 24(2), 1974.
+\bibitem{pariser} E. Pariser. \emph{The Filter Bubble}. Penguin, 2011.
+\bibitem{bail} C. Bail et al. Exposure to opposing views on social media can increase political polarization. \emph{PNAS} 115(37), 2018.
+\end{thebibliography}
+}
+
+\appendix
+
+\section{Proofs, the error bound and the two repairs}\label{app:proofs}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pi1}]
+$\pione_i P_{ij} = A_{ij} w_i w_j / Z$ is symmetric in $i,j$, so $\pione_i P_{ij} = \pione_j P_{ji}$;
+summing over $i$ gives $(\pione P)_j = \pione_j \sum_i P_{ji} = \pione_j$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sym}]
+$S_{ij} = A_{ij}\sqrt{w_i w_j}/\sqrt{s_i s_j}$ by direct substitution. The spectral theorem gives the
+decomposition of $S$, hence of $P^{k} = C^{-1}S^{k}C$. $S C\one = C P \one = C\one$ and
+$\|C\one\|^{2} = \sum_i \pione_i = 1$. $P$ is stochastic, so $|\lambda_j| \le 1$; it is irreducible
+because the network is connected, so by Perron--Frobenius the eigenvalue $1$ is simple.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:series}]
+$\pi G = \alpha \pi P + (1-\alpha)u$ because $\pi\one = 1$, so $\pi(I-\alpha P) = (1-\alpha)u$, and
+$(I-\alpha P)^{-1} = \sum_k \alpha^{k}P^{k}$ since the eigenvalues of $\alpha P$ have modulus at most $\alpha$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:formula}]
+By Lemma~\ref{lem:sym}, $uP^{k}\oneH = \sum_j \lambda_j^{k}(uC^{-1}v_j)(v_j^{T}C\oneH)$, which is the
+first part of \eqref{eq:kstep}. With $v_1 = C\one$: $uC^{-1}v_1 = u\one = 1$ and
+$v_1^{T}C\oneH = \sum_{i\in H}\pione_i$, so $a_1 = \pione(H)$; and $k = 0$ gives $\sum_j a_j = u\oneH = p$.
+Applying Lemma~\ref{lem:series} to $\oneH$ and summing the geometric series in each $j$ (a finite sum
+over $j$, and $|\alpha\lambda_j| < 1$) gives \eqref{eq:exact}. Finally
+$p[\alpha r + (1-\alpha)] = \alpha a_1 + (1-\alpha)\sum_j a_j = a_1 + (1-\alpha)\sum_{j\ge2}a_j$, while
+the $j=1$ term of \eqref{eq:exact} is $a_1$; subtracting,
+$(1-\alpha)\sum_{j\ge2} a_j\bigl(1 - \tfrac{1}{1-\alpha\lambda_j}\bigr)$ is the right side of \eqref{eq:error}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:switch}]
+$(1-\alpha)/(1-\alpha\lambda) = \varepsilon/(1-\lambda+\varepsilon\lambda)$, and $\sigma_j'(\varepsilon) =
+(1-\lambda_j)/((1-\lambda_j)+\varepsilon\lambda_j)^2 > 0$. Solving $\sigma_j = \frac12$ gives
+$\varepsilon_j$, and $\sigma_j'(0) = 1/(1-\lambda_j)$.
+\end{proof}
+
+\begin{theorem}[error bound]\label{thm:bound}
+Let $\rho = \max_{j\ge2}|\lambda_j|$ and $\chi^{2} = \frac{1}{n^{2}}\sum_i 1/\pione_i - 1$. Then
+\[
+  \bigl|\,p[\alpha r + (1-\alpha)] - \pi(H)\,\bigr| \;\le\;
+  \alpha(1-\alpha)\,\frac{\rho}{1-\alpha\rho}\,\sqrt{\chi^{2}\,\pione(H)\bigl(1-\pione(H)\bigr)} .
+\]
+\end{theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:bound}]
+$f(\lambda) = \lambda/(1-\alpha\lambda)$ is increasing on $[-1,1]$, so $|f(\lambda_j)| \le \rho/(1-\alpha\rho)$
+for $j \ge 2$. Write $a_j = x_j y_j$ with $x_j = uC^{-1}v_j$, $y_j = v_j^{T}C\oneH$. By
+Cauchy--Schwarz,
+\[
+  \sum_{j\ge2}|a_j| \le \Bigl(\sum_{j\ge2}x_j^{2}\Bigr)^{1/2}\Bigl(\sum_{j\ge2}y_j^{2}\Bigr)^{1/2}.
+\]
+Since the
+$v_j$ are an orthonormal basis, $\sum_{j\ge1}x_j^{2} = \|C^{-1}u^{T}\|^{2} = \frac{1}{n^{2}}\sum_i 1/\pione_i$
+and $x_1 = 1$; likewise $\sum_{j\ge1}y_j^{2} = \|C\oneH\|^{2} = \pione(H)$ and $y_1 = \pione(H)$.
+\end{proof}
+
+\begin{corollary}[two repairs]\label{cor:repairs}
+(a) Let $T_K = (1-\alpha)\sum_{k<K}\alpha^{k}(uP^{k})(H) + \alpha^{K}pr$, which follows the first $K$
+feed steps exactly ($T_1$ is the shortcut). Then
+$T_K - \pi(H) = -(1-\alpha)\sum_{j\ge2} a_j (\alpha\lambda_j)^{K}/(1-\alpha\lambda_j)$.\\
+(b) Let $M \ni 1$ be a set of indices and $Q_M = \sum_{j\in M}a_j\frac{1-\alpha}{1-\alpha\lambda_j} +
+(1-\alpha)(p - \sum_{j\in M}a_j)$, which treats the eigenvalues in $M$ exactly. Then
+$Q_M - \pi(H) = -\alpha(1-\alpha)\sum_{j\notin M} a_j\lambda_j/(1-\alpha\lambda_j)$.
+\end{corollary}
+\begin{proof}[Proof of Corollary~\ref{cor:repairs}]
+Both follow from \eqref{eq:kstep} and \eqref{eq:exact}: for (a) sum the finite geometric series and
+note that the $j=1$ remainder $a_1\alpha^{K}$ cancels $\alpha^{K}pr$; for (b) use $p - \sum_{j\in M}a_j
+= \sum_{j\notin M}a_j$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cov}]
+$\sum_i \pi_i = 1$ and $\frac1n\sum_i h_i = p$, so $n\operatorname{Cov}(\pi_i,h_i) = \pi(H) - p$. For a
+random set, $\mathbb{P}(i \in H) = p$ for each $i$, so $\mathbb{E}[\pi(H)] = \sum_i \pi_i\,p = p$.
+\end{proof}
+
+\section{Further experiments}\label{app:more}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{\fig{rewiring.png}}
+\caption{Degree-preserving rewiring of the Facebook network. Left: clustering and spectral gap.
+Middle: apparent share (dotted lines: the shortcut). Right: shortcut error against spectral gap.}\label{fig:rewire}
+\end{figure}
+
+\subsection{Dependence on how communities are found}
+
 Community detection is not unique, so we repeated the within-community rewiring for five
 Louvain seeds and for greedy modularity maximisation \cite{cnm}. The surviving share of the gap is
 $82$--$86\%$ on Facebook across Louvain seeds and $72\%$ with greedy modularity (which finds a
@@ -392,7 +655,7 @@ points.
 \caption{The gap between shortcut and exact share after each kind of rewiring.}\label{fig:structure}
 \end{figure}
 
-\subsection{A biased feed}
+\subsection{A biased feed}\label{sec:biased}
 
 For $\beta > 0$ the formula is unchanged, but $\pione_i \propto w_i s_i$ now depends on the degrees of
 the friends of $i$, so degree-preserving rewiring can move the shortcut as well. The gap is larger
@@ -412,7 +675,9 @@ Simulated & $-0.04$ & $-0.01$ & 0.03 & 0.08 & 0.13 \\\bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Repairing the shortcut}
+
+
+\subsection{Repairing the shortcut}\label{sec:repair}
 
 Corollary~\ref{cor:repairs}(b) with the $m$ largest eigenvalues brings the error within $1$ point
 with $m = 25$ on Facebook but needs $m = 221$ on LastFM ($\alpha = 0.85$), and stalls near $0.3$
@@ -421,7 +686,8 @@ Corollary~\ref{cor:repairs}(a) does better without any eigenvalues: $K = 20$ fee
 of $0.58$ and $0.05$ points, and $K = 50$ gives $0.004$ and $0.000$. The eigenvalues explain the gap;
 they are not the efficient way to compute the share, which is one sparse linear solve.
 
-\section{What the mathematics implies}\label{sec:implications}
+
+\section{What the mathematics implies, in full}\label{app:implications}
 
 Each statement below is a consequence of a numbered result. We separate what is proved, what is
 measured on our two networks, and what is interpretation.
@@ -471,40 +737,5 @@ exposure on Facebook; the gap explained by structure grows from $17$ to $24$ poi
 $\beta = 0$ and $0.5$. \emph{Interpretation}: the choice of ranking rule is a choice about how
 unequal attention is.
 
-\textbf{Limits.} The model describes what is shown, not what is believed. The feed rule $d^{\beta}$
-is a stand-in for real ranking, which uses engagement, recency and personal history. Views were
-assigned by degree or at random; we have no opinion data. There are two real networks, both
-partial and from one source, and the effect differs threefold between them, so no single number
-here is ``the'' effect. Friendship is mutual in the model; follower networks are directed, $P$ is
-then not similar to a symmetric matrix, and nothing in Section~\ref{sec:theory} applies as stated.
-Both datasets are public and anonymised; we used only the links and made no inference about any
-individual.
-
-\section{Conclusion}
-
-A few percent of random exposure sharply reduces the visibility of a well-connected view on a real
-network because the view's weight sits on eigenvalues of the feed matrix close to $1$, and such
-eigenvalues respond to random exposure of the order of their distance from $1$. Those eigenvalues
-come from structure beyond the degrees: on one network almost entirely from large communities, on
-the other about equally from communities and from finer structure. The explanation is exact, holds
-for a biased feed, and survives a test in which the degrees are held fixed. What remains open is the
-same analysis on directed networks, on more than two real networks, and with real opinion data.
-
-\begin{thebibliography}{99}\small
-\bibitem{lerman} K. Lerman, X. Yan, X.-Z. Wu. The ``majority illusion'' in social networks. \emph{PLoS ONE} 11(2), 2016.
-\bibitem{feld} S. Feld. Why your friends have more friends than you do. \emph{American Journal of Sociology} 96(6), 1991.
-\bibitem{brinpage} S. Brin, L. Page. The anatomy of a large-scale hypertextual Web search engine. \emph{Computer Networks and ISDN Systems} 30, 1998.
-\bibitem{levinperes} D. Levin, Y. Peres. \emph{Markov Chains and Mixing Times}, 2nd ed. American Mathematical Society, 2017.
-\bibitem{mcauley} J. McAuley, J. Leskovec. Learning to discover social circles in ego networks. \emph{NIPS}, 2012.
-\bibitem{lastfm} B. Rozemberczki, R. Sarkar. Characteristic functions on graphs: birds of a feather, from statistical descriptors to parametric models. \emph{CIKM}, 2020.
-\bibitem{snap} J. Leskovec, A. Krevl. SNAP Datasets: Stanford large network dataset collection. \url{http://snap.stanford.edu/data}, 2014.
-\bibitem{maslov} S. Maslov, K. Sneppen. Specificity and stability in topology of protein networks. \emph{Science} 296, 2002.
-\bibitem{louvain} V. Blondel, J.-L. Guillaume, R. Lambiotte, E. Lefebvre. Fast unfolding of communities in large networks. \emph{Journal of Statistical Mechanics}, 2008.
-\bibitem{cnm} A. Clauset, M. Newman, C. Moore. Finding community structure in very large networks. \emph{Physical Review E} 70, 2004.
-\bibitem{prentice} D. Prentice, D. Miller. Pluralistic ignorance and alcohol use on campus. \emph{Journal of Personality and Social Psychology} 64(2), 1993.
-\bibitem{noelle} E. Noelle-Neumann. The spiral of silence: a theory of public opinion. \emph{Journal of Communication} 24(2), 1974.
-\bibitem{pariser} E. Pariser. \emph{The Filter Bubble}. Penguin, 2011.
-\bibitem{bail} C. Bail et al. Exposure to opposing views on social media can increase political polarization. \emph{PNAS} 115(37), 2018.
-\end{thebibliography}
 
 \end{document}
