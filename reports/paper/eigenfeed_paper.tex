@@ -23,7 +23,7 @@
 \title{Who Gets Seen: Why a Little Random Exposure Sharply Cuts\\ the Visibility of Well-Connected Views}
 \author{Kian Kinner Lakhani \and Mahrukh Khizar \and Brain Yuzhou Xiang\\[2pt]
 {\small Group 12, MATH UN2015 Linear Algebra and Probability, Columbia University}}
-\date{Complete draft, December 2026}
+\date{Final report, December 2026}
 
 \begin{document}
 \maketitle
@@ -73,12 +73,21 @@ exactly where it matters, and it is worth knowing which property of a network de
 question is also a natural one for this course: the model is a Markov chain, and the answer is a
 statement about eigenvalues.
 
-\textbf{What this report does.} We prove an exact formula for the apparent share as a sum over
-the eigenvalues of the feed matrix, and show that each eigenvalue has a threshold amount of random
-exposure, about $1-\lambda_j$, at which its contribution appears (Section~\ref{sec:theory}). We
-then test the explanation on two real networks by rewiring them with every degree held fixed
-(Section~\ref{sec:data} onwards), record how each result was checked (Section~\ref{sec:verification})
-and state what the results support (Section~\ref{sec:implications}).
+\textbf{The argument in three steps.} Everything else in the report supports this chain.
+\begin{enumerate}
+  \item \emph{The stationary distribution is a mixture over walk lengths}
+        (Lemma~\ref{lem:series}): what a reader sees is the average of where the feed has taken
+        them $k$ steps after their last random post, with weight $(1-\alpha)\alpha^{k}$.
+  \item \emph{In the eigenbasis that mixture is one simple term per eigenvalue}
+        (Theorem~\ref{thm:formula}, Proposition~\ref{prop:switch}): the term for $\lambda_j$ is
+        felt once random exposure passes about $1-\lambda_j$. Section~\ref{sec:oneterm} works one
+        term through with numbers and a picture.
+  \item \emph{Real networks have eigenvalues near $1$, and they come from communities}
+        (Tables~\ref{tab:bands}--\ref{tab:structure}): rewiring two real networks with every
+        degree held fixed removes those eigenvalues and, with them, the effect.
+\end{enumerate}
+Section~\ref{sec:verification} records how each result was checked and
+Section~\ref{sec:implications} states what the results support.
 We did not find the formula or the rewiring experiments stated for this model in a short literature
 search; we have not established novelty.
 
@@ -232,6 +241,31 @@ half of it is felt at $\varepsilon \approx 0.01$, at $\lambda_j = 0.5$ at $\vare
 and at $\lambda_j = 0$ at $\varepsilon = 0.5$. The total weight to be switched on is
 $\sum_{j\ge2}a_j = p - pr$, which is negative for an over-represented view. A view whose weight sits
 on eigenvalues near $1$ therefore loses its over-representation almost immediately.
+
+\subsubsection*{One term, worked through}\label{sec:oneterm}
+
+Take a single eigenvalue $\lambda = 0.99$ and suppose the view has weight $a = -13.3$ points on it
+(this is the total weight the top-$20\%$ view on Facebook has on its six eigenvalues above $0.99$,
+Table~\ref{tab:switch}). At $5\%$ random exposure,
+\[
+  \sigma(0.05) = \frac{0.05}{(1-0.99) + 0.05 \times 0.99} = \frac{0.05}{0.0595} = 0.84,
+  \qquad a\,\sigma(0.05) = -13.3 \times 0.84 = -11.2 \text{ points.}
+\]
+The shortcut replaces $\lambda$ by $0$, which makes $\sigma(\varepsilon) = \varepsilon$: it would
+count $-13.3 \times 0.05 = -0.7$ points. So this one term alone accounts for about $10.5$ points of
+the shortcut's error at $5\%$ random exposure. Already at $\varepsilon = 0.01$ half of the weight is
+felt ($-6.7$ points against $-0.1$), and beyond $\varepsilon = 0.15$ there is little left to feel
+($-12.6$ of $-13.3$). Figure~\ref{fig:oneterm} shows the same thing as curves. The real figure for
+Facebook is $-12.7$ points at $5\%$ and not $-11.2$, because its six eigenvalues lie closer to $1$
+than $0.99$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{\fig{one_eigenvalue.png}}
+\caption{How one eigenvalue contributes as random exposure changes. Left: the share
+$\sigma(\varepsilon)$ of an eigenvalue's weight that is felt; the dashed line $\lambda = 0$ is what
+the shortcut assumes for every eigenvalue. Right: the worked example, one term with weight $-13.3$
+points at $\lambda = 0.99$. The dotted vertical line marks $5\%$ random exposure.}\label{fig:oneterm}
+\end{figure}
 
 
 
@@ -556,6 +590,89 @@ Section~\ref{sec:unfinished}, we have not established that these are new.
 \bibitem{bail} C. Bail et al. Exposure to opposing views on social media can increase political polarization. \emph{PNAS} 115(37), 2018.
 \end{thebibliography}
 }
+
+\section{Response to the second review}\label{sec:response}
+
+\textbf{What the review said.} The review found the main question clearly answered and the main
+argument carefully checked. It re-derived Lemma~\ref{lem:series} independently, from $\pi G = \pi$
+through $\pi(I-\alpha P) = (1-\alpha)u$ to the geometric series, and confirmed that the weights sum
+to $1$. It said that the number of results made it hard to see which mattered most, and gave two
+priorities.
+
+\textbf{1. Clarify the central explanation in the main text, with a short worked example or a
+small diagram of how one eigenvalue contributes. Adopted.} We added ``One term, worked through''
+and Figure~\ref{fig:oneterm} to Section~\ref{sec:theory}, directly after
+Proposition~\ref{prop:switch} and before any table. It follows a single eigenvalue $\lambda = 0.99$
+with numbers, and the figure draws the curve $\sigma(\varepsilon)$ for four eigenvalues next to the
+straight line the shortcut assumes. We also replaced the paragraph ``What this report does'' in
+Section~\ref{sec:question} with the argument in three numbered steps (stationary distribution,
+spectral formula, eigenvalues and the network experiments), each pointing to the result that
+carries it, so that a reader knows which results are the chain and which are support. We did this
+because the review was right that the tables arrived before the reader had a picture of what one
+term of the formula does.
+
+\textbf{2. Possible extension: test the model on a directed network. Not adopted in this report.}
+We agree that it is the natural next question and it stays first in our list of further questions.
+We did not add it for two reasons. First, our explanation is the spectral formula, and its proof
+needs the feed matrix to be similar to a symmetric matrix (Lemma~\ref{lem:sym}), which is false
+for a directed network: the eigenvalues can be complex and the eigenvectors need not be
+orthogonal. We could compute $\pi$ on a directed network and measure the shortcut's error, but we
+would have no proved explanation for whatever we found, and an unexplained measurement would be a
+different kind of result from the rest of the report. Second, the review's main criticism was that
+there were already too many results to follow. Adding another experiment would have worked against
+the first priority, so we used the revision to make the existing argument clearer.
+
+\textbf{Other changes.} The title page now says final report, and
+Sections~\ref{sec:response}--\ref{sec:aiuse} are new.
+
+\section{Supporting materials}\label{sec:materials}
+
+\textbf{Code and results.} \url{https://github.com/KLKH7/eigenfeed} (public; no account is needed
+to read it). The model is in \texttt{src/}, one script per experiment in \texttt{scripts/}, every
+table in this report as a CSV file in \texttt{results/}, and the figures in
+\texttt{results/figures/}.
+
+\textbf{Data.} The two networks are public SNAP datasets \cite{snap}. They are not stored in the
+repository; \texttt{scripts/download\_snap.py} downloads them.
+
+\textbf{To reproduce everything} (about an hour on a laptop, most of it the rewiring experiments):
+\begin{verbatim}
+pip install -r requirements.txt
+bash scripts/run_all.sh
+\end{verbatim}
+This downloads the data, runs every experiment and then runs the $140$ tests. All random seeds are
+fixed, so the tables come out identical each time.
+
+\textbf{To check the proof by hand.} \texttt{python -m scripts.worksheet\_six\_accounts} prints
+every intermediate quantity of the proof for a six-account network, for comparison with a hand
+calculation. The worked example and Figure~\ref{fig:oneterm} come from
+\texttt{python -m scripts.task17\_one\_eigenvalue}.
+
+\textbf{Supplementary proofs and calculations.} Appendix~\ref{app:proofs} has every proof,
+Appendix~\ref{app:more} the further experiments, and Appendix~\ref{app:implications} the derivation
+of each conclusion. A longer step-by-step proof of the spectral formula is in the repository:\\
+\texttt{reports/spectral-formula/spectral\_formula\_proof.pdf}.
+
+\section{Group AI-use and research-decision statement}\label{sec:aiuse}
+
+In our project, we used Claude to better understand the assumptions for our approximation. Based on
+treating the feed having a long-run pattern after one step from a randomly selected post, we compared
+the interpretation with the formula, where the approximation was a baseline. The approximation
+predicted that the top 20\% of accounts with most friendships on Facebook have about 56\% of total
+exposure. The exact calculation gave 39.1\% of total exposure. Both results used 5\% random exposure and gave no extra
+preference to friends with more connections. The difference between the calculation and approximation
+made us figure out what happened between each feed step.
+
+Also, we used Claude to know why eigenvalues close to 1 are important. We checked its explanation
+against our own work and the formula and we also compared the eigenvalue-based formula with a direct
+calculation of exposure, and the two methods agreed to 13 decimal places across all three networks. We
+learned that patterns in what users see can persist for many steps after a random post.
+
+A research decision we made ourselves was not to add the directed-network test that the second review
+suggested. Our explanation rests on the spectral formula, whose proof needs the feed matrix to be
+similar to a symmetric matrix, and this fails for a directed network. The test would have needed
+different methods and given a measurement we could not explain, so we used the revision to make the
+existing argument clearer instead (Section~\ref{sec:response}).
 
 \appendix
 
